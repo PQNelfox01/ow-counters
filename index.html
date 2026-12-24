@@ -8,22 +8,21 @@
     <link rel="stylesheet" href="style.css" />
   </head>
   <body>
-    <h1>¿Contra quién juegan?</h1>
-    <div class="panel">
-      <div class="paso">
-        <h2>1. ¿Cómo juegas?</h2>
+    <header class="barra">
+      <h1>¿Contra quién juegan?</h1>
+      <div class="segmento" role="group" aria-label="¿Cómo juegas?">
         <button data-rol="">En equipo</button>
-        <span>Solo como:</span>
+        <span>Solo como</span>
         <button data-rol="Tank">Tank</button>
         <button data-rol="Damage">DPS</button>
         <button data-rol="Support">Support</button>
       </div>
-      <div class="paso">
-        <h2>2. Marca los héroes</h2>
+      <div class="segmento" role="group" aria-label="¿A quién marcas?">
+        <span>Marcar</span>
         <button data-modo="enemigos">Enemigos <b>0</b>/5</button>
         <button data-modo="equipo">Mi equipo <b>0</b>/5</button>
-        <button id="limpiar">Limpiar</button>
-        <div id="elegidos"></div>
+      </div>
+      <div class="buscador">
         <input
           id="buscar"
           type="search"
@@ -32,15 +31,26 @@
           autocomplete="off"
         />
       </div>
-    </div>
+      <button id="limpiar">Limpiar</button>
+    </header>
+    <section id="elegidos">
+      <div class="alineacion enemigos" data-alineacion="enemigos"></div>
+      <div class="centro">
+        <div id="vista" aria-hidden="true"></div>
+        <div id="recomendado" aria-live="polite"></div>
+      </div>
+      <div class="alineacion equipo" data-alineacion="equipo"></div>
+    </section>
     <section id="resultado" aria-live="polite"></section>
     <section id="heroes"></section>
     <footer>
-      Hecho por
-      <a href="https://github.com/PQNelfox01" target="_blank" rel="noopener"
-        >PQNelfox01</a
-      >
-      🎮
+      <span>
+        Hecho por
+        <a href="https://github.com/PQNelfox01" target="_blank" rel="noopener"
+          >PQNelfox01</a
+        >
+        🎮
+      </span>
       <p>
         Proyecto de fans sin fines de lucro, para aprender. No está afiliado ni
         respaldado por Blizzard Entertainment. Overwatch, sus personajes e
