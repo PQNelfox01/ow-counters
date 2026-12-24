@@ -11,6 +11,7 @@
   --favor: #3ddc84;
   --contra: #ff4b3e;
   --ficha: 3.05rem;
+  --inclinacion: 8deg;
 }
 body:has([data-modo="equipo"].activo) {
   --modo: var(--equipo);
@@ -170,6 +171,24 @@ body {
   color: var(--foco);
   font-size: 1.3rem;
 }
+/* Sin equipo recomendado, el VS ocupa todo el centro, a la altura de los hexágonos */
+.centro:has(#recomendado:empty) {
+  justify-content: center;
+}
+#recomendado:empty {
+  display: none;
+}
+.centro:has(#recomendado:empty) #vista {
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 0.2rem;
+  height: 6rem;
+  font-size: 3.8rem;
+}
+.centro:has(#recomendado:empty) #vista i {
+  font-size: 6rem;
+}
 .icono {
   width: 1em;
   height: 1em;
@@ -214,21 +233,53 @@ button.activo {
     0 0 12px var(--modo),
     inset 0 0 12px var(--modo);
 }
-#elegidos {
+/* Equipos arriba, consejos en medio y selector abajo. Las páginas solo existen en celular */
+#paginas {
+  flex: 1;
   display: grid;
   grid-template-columns: minmax(0, 1fr) 25.5rem minmax(0, 1fr);
-  gap: 1.5rem;
-  margin-bottom: 1.2rem;
+  grid-template-rows: auto 1fr auto auto;
+  column-gap: 1.5rem;
 }
 /* Jugando solo no hay equipo propio: dos mitades */
-#elegidos:has(.equipo[hidden]) {
+#paginas:has(.pagina[hidden]) {
   grid-template-columns: 1fr 1fr;
+}
+.pagina {
+  display: contents;
+}
+.alineacion,
+.centro {
+  grid-row: 1;
+  margin-bottom: 1.2rem;
+}
+#resultado,
+.selector,
+footer {
+  grid-column: 1 / -1;
+}
+#resultado {
+  grid-row: 2;
+}
+.selector {
+  grid-row: 3;
+}
+footer {
+  grid-row: 4;
+}
+#ver-estadisticas,
+#desplegar,
+#pantalla-completa,
+:root:not(:fullscreen) .salir,
+:fullscreen .entrar,
+.selector[data-selector="equipo"] {
+  display: none;
 }
 .alineacion {
   --color: var(--enemigo);
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 7.2rem));
-  align-content: start;
+  align-content: center;
   justify-content: center;
 }
 .alineacion.equipo {
@@ -237,11 +288,12 @@ button.activo {
 .alineacion {
   position: relative;
   isolation: isolate;
-  padding: 0 1.4rem 0.4rem;
+  height: 9.8rem;
+  padding: 0 1.4rem;
   cursor: pointer;
 }
-/* Los rivales van en espejo, de cara a tu equipo */
-.alineacion.enemigos {
+/* Tu equipo va a la izquierda, en espejo y de cara a los rivales */
+.alineacion.equipo {
   --lado: 1;
 }
 .alineacion::before {
@@ -251,7 +303,7 @@ button.activo {
   z-index: -1;
   border: 2px solid transparent;
   border-radius: 4px;
-  transform: skewX(calc(var(--inclinacion, 8deg) * var(--lado, -1)));
+  transform: skewX(calc(var(--inclinacion) * var(--lado, -1)));
   transition: background 0.15s;
 }
 .alineacion:not(.activa):hover::before {
@@ -279,9 +331,11 @@ button.activo {
 }
 /* Los títulos van montados sobre el borde superior */
 .alineacion h2 {
-  grid-column: 1 / -1;
-  justify-self: center;
-  margin: -0.8rem 0 0.35rem;
+  position: absolute;
+  top: -0.8rem;
+  left: 50%;
+  margin: 0;
+  transform: translateX(-50%);
 }
 .favor {
   --marco: var(--favor);
@@ -289,23 +343,39 @@ button.activo {
 .contra {
   --marco: var(--contra);
 }
-small.favor,
-small.contra,
 .minis .minis > span.favor:first-child,
 .minis .minis > span.contra:first-child {
   color: var(--marco);
 }
-.puesto small {
-  font-size: 0.85rem;
-  font-style: normal;
-  line-height: 1.15;
+/* Puntos arriba y nombre abajo, sin ocupar sitio: el hexágono queda siempre en el centro */
+.nombre,
+.puntos {
+  position: absolute;
+  white-space: nowrap;
+}
+.nombre {
+  top: calc(100% + 0.25rem);
+  line-height: 1.2;
+}
+/* Un punto por cada duelo con el otro equipo */
+.puntos {
+  bottom: calc(100% + 0.35rem);
+  display: flex;
+  gap: 0.3rem;
+}
+.puntos i {
+  width: 0.6rem;
+  height: 0.6rem;
+  background: var(--marco);
+  border-radius: 50%;
+  box-shadow: 0 0 6px var(--marco);
 }
 .puesto {
+  position: relative;
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 0.2rem;
-  min-height: 6.5rem;
   padding: 0 0.1rem;
   color: inherit;
   background: none;
@@ -343,6 +413,12 @@ button .hexagono {
   padding: 32%;
   fill: color-mix(in srgb, var(--color) 65%, #0a050d);
 }
+/* Aviso de reemplazo sobre el retrato de un héroe propio */
+.hexagono .reemplazo {
+  padding: 10%;
+  fill: #ff7468;
+  background: #8c0f0899;
+}
 .buscador {
   flex: 1 1 220px;
 }
@@ -364,7 +440,7 @@ button .hexagono {
 }
 
 /* Selector de héroes, como el del juego */
-#heroes {
+.selector {
   position: sticky;
   bottom: 0;
   z-index: 1;
@@ -378,8 +454,9 @@ button .hexagono {
 }
 .rol h2 {
   width: fit-content;
-  margin: -0.9rem 0 0.3rem;
-  padding-right: 0.6rem;
+  /* El fondo corta la línea del borde a la misma distancia por ambos lados */
+  margin: -0.9rem 0 0.3rem -0.7rem;
+  padding: 0 0.7rem;
   color: inherit;
   background: #0b0411;
   border-radius: 1rem;
@@ -413,7 +490,9 @@ button .hexagono {
   background: linear-gradient(#6b5b7c, #2a1b38);
   border: 2px solid #cfc6da;
   border-radius: 4px;
-  transition: transform 0.1s;
+  transition:
+    transform 0.1s,
+    opacity 0.15s;
 }
 .fichas img {
   display: block;
@@ -444,6 +523,27 @@ button .hexagono {
 }
 .fichas button.apagado {
   opacity: 0.25;
+}
+/* Al señalar un héroe: verde a quienes les gana, rojo sus counters */
+.comparando .fichas button:not(.mirado, .gana, .pierde, .apagado) {
+  opacity: 0.75;
+}
+.comparando .fichas button.gana,
+.comparando .fichas button.pierde {
+  --duelo: var(--favor);
+  z-index: 1;
+  border-color: var(--duelo);
+  box-shadow: 0 0 12px 2px var(--duelo);
+}
+.comparando .fichas button.pierde {
+  --duelo: var(--contra);
+}
+/* Se counterean entre ellos: mitad y mitad */
+.comparando .fichas button.gana.pierde {
+  border-color: var(--favor) var(--contra) var(--contra) var(--favor);
+  box-shadow:
+    -4px 0 10px var(--favor),
+    4px 0 10px var(--contra);
 }
 .fichas button:hover,
 .fichas button:focus-visible {
@@ -483,13 +583,20 @@ button .hexagono {
   gap: 1.2rem 1rem;
   margin-bottom: 1.1rem;
 }
-#resultado:empty::before {
-  content: "Marca un enemigo para ver sus counters.";
-  text-align: center;
-  color: #b9a9c9;
+/* Avisos: siempre en el centro del espacio libre */
+#resultado:has(.aviso) {
+  flex: 1;
+  align-self: stretch;
+  align-items: center;
 }
-#resultado p {
-  margin: 0.3rem 0;
+.aviso {
+  grid-column: 1 / -1;
+  margin: 0;
+  color: #b9a9c9;
+  font-size: 1.3rem;
+  letter-spacing: 0.04em;
+  text-align: center;
+  text-transform: uppercase;
 }
 /* Tarjeta con dos esquinas cortadas: ::before es el borde y ::after el fondo */
 .caja {
@@ -535,18 +642,45 @@ button .hexagono {
 .caja.destacada {
   --color: var(--destacado);
   filter: drop-shadow(0 0 7px #ff8ae266);
+  padding-inline: 0.2rem;
 }
 .grupos {
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
-  gap: 0.4rem 0.7rem;
+  gap: 0.4rem 0.45rem;
+}
+/* A la altura del retrato (2.9rem), sin contar el nombre, y a igual distancia de ambos lados */
+.grupos .icono {
+  align-self: flex-start;
+  margin: 0.95rem 0.25rem 0 0;
 }
 .caja h2 {
   margin: -0.8rem 0 0.4rem 0.8rem;
 }
 .caja.destacada h2 {
   margin-inline: auto;
+}
+/* Forma de \_/ con la misma inclinación que los equipos: una mitad hacia cada lado */
+.caja.destacada::before,
+.caja.destacada::after {
+  inset: 0 calc(50% - 1rem) 0 -0.5rem;
+  background: linear-gradient(
+    color-mix(in srgb, var(--color) 16%, #110a18),
+    #110a18
+  );
+  border: 2px solid var(--color);
+  border-right: 0;
+  border-radius: 4px 0 0 4px;
+  clip-path: none;
+  transform: skewX(var(--inclinacion));
+}
+.caja.destacada::after {
+  inset: 0 -0.5rem 0 calc(50% - 1rem);
+  border-right: 2px solid var(--color);
+  border-left: 0;
+  border-radius: 0 4px 4px 0;
+  transform: skewX(calc(var(--inclinacion) * -1));
 }
 
 /* Héroes en miniatura dentro de los consejos */
@@ -560,7 +694,7 @@ button .hexagono {
   border-radius: 3px;
   transform: skewX(-14deg);
 }
-.alineacion.enemigos h2::before {
+.alineacion.equipo h2::before {
   transform: skewX(14deg);
 }
 .alineacion h2::before,
@@ -573,6 +707,7 @@ button .hexagono {
   display: flex;
   align-items: center;
   gap: 0.7rem;
+  min-height: 4.2rem;
   margin: 0 0.5rem;
   padding: 0.1rem 0.6rem;
 }
@@ -698,7 +833,26 @@ footer a:hover {
   text-shadow: 0 0 8px var(--enemigo);
 }
 
-/* Sin espacio para los tres roles en línea: uno debajo del otro */
+/* "Tu equipo": héroe, estado y opciones en columnas compartidas por todas las filas */
+@media (min-width: 901px) {
+  .caja.propia {
+    display: grid;
+    grid-template-columns: auto auto minmax(15.5rem, 1fr);
+    column-gap: 0.7rem;
+  }
+  .propia > * {
+    grid-column: 1 / -1;
+  }
+  .propia .enfrentamiento {
+    display: grid;
+    grid-template-columns: subgrid;
+  }
+  .propia .enfrentamiento > .minis {
+    display: contents;
+  }
+}
+
+/* Sin espacio para los tres roles en línea: todo en una columna */
 @media (max-width: 1100px) {
   html {
     font-size: 16px;
@@ -706,9 +860,33 @@ footer a:hover {
   :root {
     --ficha: 52px;
   }
-  #heroes {
+  #paginas {
+    display: flex;
+    flex-direction: column;
+  }
+  .alineacion {
+    align-self: center;
+    margin-bottom: 1.5rem;
+  }
+  .centro {
+    order: 1;
+    align-items: center;
+  }
+  .centro:has(#recomendado:empty),
+  #vista {
+    display: none;
+  }
+  #resultado {
+    order: 1;
+  }
+  .selector {
+    position: static;
+    order: 2;
     flex-direction: column;
     align-items: center;
+  }
+  footer {
+    order: 3;
   }
   .rol h2 {
     margin: 0.4rem auto;
@@ -717,37 +895,201 @@ footer a:hover {
     flex-wrap: wrap;
   }
 }
-@media (max-width: 1100px) {
-  #heroes {
-    position: static;
-  }
-  #elegidos {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: space-evenly;
-  }
-  .centro {
-    order: 1;
-    flex-basis: 100%;
-    align-items: center;
-  }
-  .centro:has(#recomendado:empty),
-  #vista {
-    display: none;
-  }
-}
+
+/* Celular: tres páginas que se pasan deslizando, cada una con su propio scroll */
 @media (max-width: 900px) {
-  .alineacion {
-    --inclinacion: 4deg;
-    padding: 0 0.6rem 0.5rem;
+  :root {
+    --inclinacion: 0deg;
   }
   body {
-    padding: 0 1rem 1rem;
+    height: 100vh;
+    height: 100dvh;
+    min-height: 0;
+    padding: 0;
   }
+  body:has(#ver-estadisticas.activo) {
+    --modo: var(--destacado);
+  }
+  #paginas {
+    flex-direction: row;
+    gap: 0;
+    min-height: 0;
+    overflow: auto hidden;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+  }
+  .pagina {
+    --modo: var(--enemigo);
+    display: flex;
+    flex: 0 0 100%;
+    flex-direction: column;
+    padding: 1.5rem 1rem 1rem;
+    overflow: hidden auto;
+    scroll-snap-align: start;
+    scroll-snap-stop: always;
+  }
+  [data-pagina="equipo"] {
+    --modo: var(--equipo);
+  }
+  .alineacion {
+    flex-shrink: 0;
+    align-self: stretch;
+    margin-bottom: 1rem;
+    padding: 0 0.6rem;
+  }
+  .selector,
+  .selector[data-selector="equipo"] {
+    display: flex;
+    margin: 0 -1rem;
+    padding: 0.4rem 1rem 0;
+    background: none;
+    border-top: 1px solid var(--borde);
+  }
+  /* El equipo queda fijo arriba y solo se desplaza el selector */
+  .pagina:has(.selector) {
+    padding-bottom: 0;
+    overflow: hidden;
+  }
+  .pagina .selector {
+    flex: 1;
+    min-height: 0;
+    padding-block: 0;
+    overflow: hidden auto;
+    overscroll-behavior-y: contain;
+    scroll-snap-type: y mandatory;
+  }
+  /* El scroll se detiene en cada rol y abajo asoma el título del siguiente */
+  .rol {
+    display: flex;
+    flex-direction: column;
+    flex-shrink: 0;
+    width: 100%;
+    min-height: calc(100% - 2.6rem);
+    padding-bottom: 0.8rem;
+    scroll-snap-align: start;
+    scroll-snap-stop: always;
+  }
+  .rol:last-child {
+    min-height: 100%;
+  }
+  /* Los héroes van al centro del espacio que deja el título */
+  .rol h2 + .fila {
+    margin-top: auto;
+  }
+  .fila:last-child {
+    margin-bottom: auto;
+  }
+  .rol h2 {
+    position: sticky;
+    top: 0;
+    z-index: 3;
+    width: auto;
+    margin: 0 -1rem;
+    padding: 0.35rem 0;
+    border-radius: 0;
+    text-align: center;
+  }
+  footer {
+    margin-top: auto;
+  }
+
   .barra {
-    position: static;
-    margin: 0 -1rem 1.6rem;
-    padding: 0.8rem 1rem;
+    position: relative;
+    gap: 0.45rem 0.4rem;
+    margin: 0;
+    padding: 0.6rem 1rem;
+  }
+  .barra h1 {
+    flex: 1;
+    font-size: min(1.5rem, 4.5vw);
+    white-space: nowrap;
+  }
+  .barra button,
+  .barra input {
+    height: 2.2rem;
+  }
+  .barra .segmento,
+  .buscador {
+    flex: 1 0 100%;
+  }
+  .segmento button {
+    flex: 1;
+    padding: 0 0.3rem;
+  }
+  .segmento > span {
+    padding: 0 0.3rem;
+  }
+  .barra.contraida > :is(.segmento, .buscador) {
+    display: none;
+  }
+  #pantalla-completa,
+  #desplegar {
+    display: block;
+    padding: 0 0.7rem;
+  }
+  #desplegar .icono {
+    transition: transform 0.15s;
+  }
+  .barra:not(.contraida) #desplegar .icono {
+    transform: rotate(180deg);
+  }
+  #limpiar {
+    padding: 0 0.7rem;
+  }
+  /* La línea de la barra indica la página, también con las pestañas ocultas */
+  .barra::after {
+    right: auto;
+    width: calc(100% / 3);
+    background: var(--modo);
+    transition: transform 0.2s;
+  }
+  body:has(#ver-estadisticas.activo) .barra::after {
+    transform: translateX(100%);
+  }
+  body:has([data-modo="enemigos"].activo) .barra::after {
+    transform: translateX(200%);
+  }
+  /* Título y botones, búsqueda, cómo juegas y, junto a las páginas, sus pestañas */
+  #pantalla-completa,
+  #desplegar,
+  #limpiar {
+    order: 1;
+  }
+  .buscador {
+    order: 2;
+  }
+  .segmento {
+    order: 3;
+  }
+  .segmento:has([data-modo]) {
+    order: 4;
+  }
+  .segmento:has([data-modo]) > span {
+    display: none;
+  }
+  #ver-estadisticas {
+    display: block;
+  }
+
+  /* Recuadros rectos y del mismo ancho */
+  .enfrentamiento::before {
+    transform: none;
+  }
+  .enfrentamiento {
+    margin: 0;
+  }
+  .centro {
+    align-items: stretch;
+  }
+  .caja.destacada::before {
+    left: 0;
+  }
+  .caja.destacada::after {
+    right: 0;
+  }
+  .minis .minis {
+    flex-basis: 100%;
   }
   .enfrentamiento > .mini {
     flex-direction: column;
@@ -755,16 +1097,29 @@ footer a:hover {
     min-width: 3.7rem;
     font-size: 0.85rem;
   }
-  .barra h1,
-  .segmento {
-    width: 100%;
+}
+@media (max-width: 900px) and (prefers-reduced-motion: no-preference) {
+  #paginas {
+    scroll-behavior: smooth;
   }
-  .segmento button {
-    flex: 1;
-    padding: 0 0.4rem;
+}
+/* Celular acostado: la barra en dos filas para dejar sitio a las páginas */
+@media (max-width: 900px) and (max-height: 500px) {
+  .barra:not(.contraida) h1 {
+    display: none;
   }
-  #heroes {
-    margin: 0 -1rem;
-    padding: 0.7rem 1rem;
+  .barra .segmento,
+  .buscador {
+    flex: 1 1 40%;
+  }
+  #pantalla-completa,
+  #desplegar,
+  #limpiar {
+    order: 2;
+  }
+}
+@media (max-width: 430px) {
+  .alineacion {
+    height: 8.6rem;
   }
 }

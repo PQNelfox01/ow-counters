@@ -8,7 +8,7 @@
     <link rel="stylesheet" href="style.css" />
   </head>
   <body>
-    <header class="barra">
+    <header class="barra contraida">
       <h1>¿Contra quién juegan?</h1>
       <div class="segmento" role="group" aria-label="¿Cómo juegas?">
         <button data-rol="">En equipo</button>
@@ -19,8 +19,9 @@
       </div>
       <div class="segmento" role="group" aria-label="¿A quién marcas?">
         <span>Marcar</span>
-        <button data-modo="enemigos">Enemigos <b>0</b>/5</button>
         <button data-modo="equipo">Mi equipo <b>0</b>/5</button>
+        <button id="ver-estadisticas">Estadísticas</button>
+        <button data-modo="enemigos">Enemigos <b>0</b>/5</button>
       </div>
       <div class="buscador">
         <input
@@ -31,33 +32,52 @@
           autocomplete="off"
         />
       </div>
+      <button id="pantalla-completa" aria-label="Pantalla completa" hidden>
+        <svg class="icono" viewBox="0 0 24 24" aria-hidden="true">
+          <path class="entrar" d="M3 3h7v3H6v4H3zM14 3h7v7h-3V6h-4zM3 14h3v4h4v3H3zM18 14h3v7h-7v-3h4z" />
+          <path class="salir" d="M7 3h3v7H3V7h4zM14 3h3v4h4v3h-7zM3 14h7v7H7v-4H3zM14 14h7v3h-4v4h-3z" />
+        </svg>
+      </button>
+      <button id="desplegar" aria-expanded="false" aria-label="Mostrar controles">
+        <svg class="icono" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M3 7h5l4 5 4-5h5l-9 11z" />
+        </svg>
+      </button>
       <button id="limpiar">Limpiar</button>
     </header>
-    <section id="elegidos">
-      <div class="alineacion enemigos" data-alineacion="enemigos"></div>
-      <div class="centro">
-        <div id="vista" aria-hidden="true"></div>
-        <div id="recomendado" aria-live="polite"></div>
-      </div>
-      <div class="alineacion equipo" data-alineacion="equipo"></div>
-    </section>
-    <section id="resultado" aria-live="polite"></section>
-    <section id="heroes"></section>
-    <footer>
-      <span>
-        Hecho por
-        <a href="https://github.com/PQNelfox01" target="_blank" rel="noopener"
-          >PQNelfox01</a
-        >
-        🎮
-      </span>
-      <p>
-        Proyecto de fans sin fines de lucro, para aprender. No está afiliado ni
-        respaldado por Blizzard Entertainment. Overwatch, sus personajes e
-        imágenes son propiedad de Blizzard Entertainment. Counters orientativos,
-        según Esports.gg (15 de diciembre de 2026).
-      </p>
-    </footer>
+    <!-- En celular cada .pagina ocupa la pantalla y se pasa deslizando -->
+    <main id="paginas">
+      <section class="pagina" data-pagina="equipo">
+        <div class="alineacion equipo" data-alineacion="equipo"></div>
+        <div class="selector" data-selector="equipo"></div>
+      </section>
+      <section class="pagina" data-pagina="estadisticas">
+        <div class="centro">
+          <div id="vista" aria-hidden="true"></div>
+          <div id="recomendado" aria-live="polite"></div>
+        </div>
+        <div id="resultado" aria-live="polite"></div>
+        <footer>
+          <span>
+            Hecho por
+            <a href="https://github.com/PQNelfox01" target="_blank" rel="noopener"
+              >PQNelfox01</a
+            >
+            🎮
+          </span>
+          <p>
+            Proyecto de fans sin fines de lucro, para aprender. No está afiliado ni
+            respaldado por Blizzard Entertainment. Overwatch, sus personajes e
+            imágenes son propiedad de Blizzard Entertainment. Counters orientativos,
+            según Esports.gg (15 de diciembre de 2026).
+          </p>
+        </footer>
+      </section>
+      <section class="pagina" data-pagina="enemigos">
+        <div class="alineacion enemigos" data-alineacion="enemigos"></div>
+        <div id="heroes" class="selector" data-selector="enemigos"></div>
+      </section>
+    </main>
     <script src="counters.js"></script>
     <script src="app.js"></script>
   </body>
