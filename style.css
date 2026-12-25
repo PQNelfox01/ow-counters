@@ -22,9 +22,10 @@ body:has([data-modo="equipo"].activo) {
 [hidden] {
   display: none !important;
 }
-/* La composición mide 109 x 55 rem y se ajusta a la ventana para que no haya scroll */
+/* La composición mide 109 x 59 rem (con el alto reservado de los consejos) y se ajusta a la
+   ventana para que no haya scroll. Así agregar héroes no cambia el tamaño de todo */
 html {
-  font-size: max(10px, min(100vw / 109, 100vh / 55));
+  font-size: max(10px, min(100vw / 109, 100vh / 59));
   background: radial-gradient(circle at top, #1a0a24, #050208 70%) fixed #050208;
 }
 body {
@@ -171,6 +172,13 @@ body {
   color: var(--foco);
   font-size: 1.3rem;
 }
+/* Con equipo recomendado no hay VS arriba: la tarjeta queda sola al centro */
+.centro:not(:has(#recomendado:empty)) #vista {
+  display: none;
+}
+.centro:not(:has(#recomendado:empty)) {
+  justify-content: center;
+}
 /* Sin equipo recomendado, el VS ocupa todo el centro, a la altura de los hexágonos */
 .centro:has(#recomendado:empty) {
   justify-content: center;
@@ -261,6 +269,23 @@ footer {
 #resultado {
   grid-row: 2;
 }
+/* Escritorio: los consejos tienen reservado el alto de su caso más largo (cinco filas), así
+   agregar un héroe no agranda la página ni cambia el tamaño de todo */
+@media (min-width: 1101px) {
+  /* ...y las tarjetas llenan ese alto */
+  body #resultado {
+    min-height: 30.3rem;
+    align-content: stretch;
+  }
+  /* Enfrentamientos con un ancho fijo y angosto; las otras dos tarjetas se quedan el resto,
+     en partes iguales */
+  body #resultado:has(> .caja-cruces) {
+    grid-template-columns: minmax(0, 1fr) 22rem minmax(0, 1fr);
+  }
+  body #resultado:has(> .caja-cruces):not(:has(> .propia)) {
+    grid-template-columns: 22rem minmax(0, 1fr);
+  }
+}
 .selector {
   grid-row: 3;
 }
@@ -343,8 +368,8 @@ footer {
 .contra {
   --marco: var(--contra);
 }
-.minis .minis > span.favor:first-child,
-.minis .minis > span.contra:first-child {
+.propia .texto.favor,
+.propia .etiqueta.contra {
   color: var(--marco);
 }
 /* Puntos arriba y nombre abajo, sin ocupar sitio: el hexágono queda siempre en el centro */
@@ -358,17 +383,21 @@ footer {
   line-height: 1.2;
 }
 /* Un punto por cada duelo con el otro equipo */
+/* Del mismo tamaño que los iconos de clase de Equipo recomendado */
 .puntos {
   bottom: calc(100% + 0.35rem);
   display: flex;
-  gap: 0.3rem;
+  gap: 0.25rem;
+}
+/* El mismo gris claro del borde de un héroe sin ventaja ni desventaja */
+.puntos i.parejo {
+  --marco: #cfc6da;
 }
 .puntos i {
-  width: 0.6rem;
-  height: 0.6rem;
+  width: 0.7rem;
+  height: 0.7rem;
   background: var(--marco);
   border-radius: 50%;
-  box-shadow: 0 0 6px var(--marco);
 }
 .puesto {
   position: relative;
@@ -440,6 +469,9 @@ button .hexagono {
 }
 
 /* Selector de héroes, como el del juego */
+.puntos-rol {
+  display: none;
+}
 .selector {
   position: sticky;
   bottom: 0;
@@ -579,18 +611,87 @@ button .hexagono {
 #resultado {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 32rem), 1fr));
-  align-items: start;
+  /* Las tarjetas de una fila miden lo mismo, pero no se estiran hasta llenar la pantalla */
+  align-content: start;
+  align-items: stretch;
   gap: 1.2rem 1rem;
   margin-bottom: 1.1rem;
+}
+/* Los equipos reutilizan las medidas de Equipo recomendado, en escritorio y en celular: el
+   mismo espacio arriba y los puntos en una franja del alto de sus iconos de clase, así
+   puntos, retratos y nombres quedan a la misma altura que en esa tarjeta */
+.alineacion:not(.recomendada) {
+  padding-top: 0.7rem;
+}
+.alineacion:not(.recomendada) .puntos {
+  height: 1rem;
+  align-items: center;
+}
+/* Escritorio: los enfrentamientos al medio, entre tu equipo y los rivales */
+@media (min-width: 901px) {
+  /* Los retratos de los equipos, del mismo tamaño que los de Equipo recomendado */
+  .alineacion:not(.recomendada) .hexagono {
+    width: 4.12rem;
+  }
+  #resultado > .propia {
+    order: 1;
+  }
+  #resultado > .caja-cruces {
+    order: 2;
+    display: grid;
+    grid-template-rows: auto 1fr;
+  }
+  #resultado > .caja-cruces .cruces {
+    padding-bottom: 1.15rem;
+  }
+  #resultado > .caja-rivales {
+    order: 3;
+  }
+  /* Títulos de cada tarjeta mirando hacia su lado: /__/ a la izquierda, \__/ al centro y
+     \__\ a la derecha */
+  #resultado > .caja-cruces h2 {
+    margin-inline: auto;
+  }
+  #resultado > .caja-cruces h2::before {
+    inset: 0 -0.35rem;
+    border-radius: 0;
+    transform: none;
+    clip-path: polygon(0 0, 100% 0, calc(100% - 0.45rem) 100%, 0.45rem 100%);
+  }
+  #resultado > .caja-rivales h2 {
+    margin: -0.8rem 0.8rem 0.4rem auto;
+  }
+  #resultado > .caja-rivales h2::before {
+    transform: skewX(14deg);
+  }
+  /* Las tres tarjetas miden lo mismo: las filas de los rivales se reparten el alto */
+  #resultado > .caja-rivales {
+    display: flex;
+    flex-direction: column;
+  }
+  /* Las filas siempre se reparten todo el alto de la tarjeta, tengan las que tengan.
+     El título no se estira. */
+  #resultado > .caja-rivales > .enfrentamiento {
+    /* Mismo margen a los lados que en Tu equipo, uno por uno */
+    margin-inline: 0;
+    flex: 1;
+  }
+  .caja.propia {
+    grid-template-rows: max-content;
+    align-content: stretch;
+  }
 }
 /* Avisos: siempre en el centro del espacio libre */
 #resultado:has(.aviso) {
   flex: 1;
   align-self: stretch;
+  align-content: center;
   align-items: center;
 }
 .aviso {
   grid-column: 1 / -1;
+}
+.aviso p {
   margin: 0;
   color: #b9a9c9;
   font-size: 1.3rem;
@@ -711,11 +812,46 @@ button .hexagono {
   margin: 0 0.5rem;
   padding: 0.1rem 0.6rem;
 }
+/* Filas rectas, en celular y escritorio */
 .enfrentamiento::before {
+  transform: none;
   background: linear-gradient(
     90deg,
     color-mix(in srgb, var(--color) 16%, transparent),
     #ffffff05
+  );
+}
+/* Las filas repiten los cortes de la tarjeta: la primera arriba a la derecha, la última
+   abajo a la izquierda y, si hay una sola, los dos */
+.caja > .enfrentamiento {
+  --corte-fila: 14px;
+}
+.caja > .enfrentamiento:first-of-type::before {
+  clip-path: polygon(
+    0 0,
+    calc(100% - var(--corte-fila)) 0,
+    100% var(--corte-fila),
+    100% 100%,
+    0 100%
+  );
+}
+.caja > .enfrentamiento:last-of-type::before {
+  clip-path: polygon(
+    0 0,
+    100% 0,
+    100% 100%,
+    var(--corte-fila) 100%,
+    0 calc(100% - var(--corte-fila))
+  );
+}
+.caja > .enfrentamiento:only-of-type::before {
+  clip-path: polygon(
+    0 0,
+    calc(100% - var(--corte-fila)) 0,
+    100% var(--corte-fila),
+    100% 100%,
+    var(--corte-fila) 100%,
+    0 calc(100% - var(--corte-fila))
   );
 }
 .enfrentamiento + .enfrentamiento {
@@ -765,8 +901,8 @@ button .hexagono {
 }
 .cuadro b {
   position: absolute;
-  top: -4px;
-  right: -8px;
+  top: -3px;
+  right: -4px;
   padding: 0 0.3rem;
   color: #17101d;
   background: var(--marco, #cfc6da);
@@ -833,12 +969,34 @@ footer a:hover {
   text-shadow: 0 0 8px var(--enemigo);
 }
 
-/* "Tu equipo": héroe, estado y opciones en columnas compartidas por todas las filas */
+/* "Tu equipo, uno por uno": etiquetas, textos y retratos centrados en la misma línea */
+.propia .etiqueta,
+.propia .texto {
+  white-space: nowrap;
+}
+.propia .etiqueta {
+  color: #b9a9c9;
+}
+.propia .grupo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.7rem;
+}
+/* Aquí los héroes van sin nombre: solo el retrato, a la altura de las etiquetas */
+.propia .grupo .mini {
+  gap: 0;
+  min-width: 0;
+  font-size: 0;
+}
+/* Escritorio: héroe, etiqueta, héroes, etiqueta, héroes, en columnas compartidas por todas las filas */
 @media (min-width: 901px) {
   .caja.propia {
     display: grid;
-    grid-template-columns: auto auto minmax(15.5rem, 1fr);
-    column-gap: 0.7rem;
+    /* Los counters tienen sitio para dos por línea y, si sobra, todos en una; las opciones
+       se quedan con el resto */
+    grid-template-columns: auto auto minmax(6.4rem, max-content) auto minmax(10rem, 1fr);
+    column-gap: 0.5rem;
   }
   .propia > * {
     grid-column: 1 / -1;
@@ -846,9 +1004,32 @@ footer a:hover {
   .propia .enfrentamiento {
     display: grid;
     grid-template-columns: subgrid;
+    align-items: center;
   }
-  .propia .enfrentamiento > .minis {
+  .propia .enfrentamiento > .minis,
+  .propia .linea {
     display: contents;
+  }
+  .propia .linea + .linea .etiqueta {
+    margin-left: 0.3rem;
+  }
+  /* Filas rectas: ya no necesitan el margen que dejaba sitio a la inclinación */
+  .propia .enfrentamiento {
+    margin-inline: 0;
+  }
+  .propia .enfrentamiento > .mini {
+    gap: 0.4rem;
+    min-width: max-content;
+  }
+  .propia .enfrentamiento > .mini .cuadro {
+    flex-shrink: 0;
+  }
+  .propia .grupo {
+    column-gap: 0.3rem;
+  }
+  /* Las opciones (hasta tres) siempre en una línea */
+  .propia .linea + .linea .grupo {
+    flex-wrap: nowrap;
   }
 }
 
@@ -910,27 +1091,44 @@ footer a:hover {
   body:has(#ver-estadisticas.activo) {
     --modo: var(--destacado);
   }
+  /* Las páginas se apilan y se mueven con transform: el navegador no hace scroll de lado */
   #paginas {
-    flex-direction: row;
-    gap: 0;
+    position: relative;
+    display: block;
     min-height: 0;
-    overflow: auto hidden;
-    overscroll-behavior-x: contain;
-    scroll-snap-type: x mandatory;
-    scrollbar-width: none;
+    overflow: hidden;
   }
   .pagina {
     --modo: var(--enemigo);
+    position: absolute;
+    inset: 0;
     display: flex;
-    flex: 0 0 100%;
     flex-direction: column;
     padding: 1.5rem 1rem 1rem;
     overflow: hidden auto;
-    scroll-snap-align: start;
-    scroll-snap-stop: always;
+    touch-action: pan-y;
+    transform: translateX(calc(var(--lugar, 0) * 100% + var(--arrastre)));
+    transition: transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  .pagina.salta,
+  #paginas.arrastrando .pagina,
+  #paginas:is(.insinuar, .asomar-derecha, .asomar-izquierda) .pagina {
+    transition: none;
   }
   [data-pagina="equipo"] {
     --modo: var(--equipo);
+  }
+  /* Barras de scroll finas, del color de cada página */
+  .pagina {
+    scrollbar-width: thin;
+    scrollbar-color: var(--modo) transparent;
+  }
+  /* Estadísticas se desliza igual, pero sin barra de scroll */
+  [data-pagina="estadisticas"] {
+    scrollbar-width: none;
+  }
+  [data-pagina="estadisticas"]::-webkit-scrollbar {
+    display: none;
   }
   .alineacion {
     flex-shrink: 0;
@@ -951,27 +1149,84 @@ footer a:hover {
     padding-bottom: 0;
     overflow: hidden;
   }
+  /* Sin "tirar para recargar": deslizar hacia abajo cambia de rol */
+  html,
+  body {
+    overscroll-behavior: none;
+  }
   .pagina .selector {
+    position: relative;
+    -webkit-touch-callout: none;
+    -webkit-user-select: none;
+    user-select: none;
     flex: 1;
     min-height: 0;
     padding-block: 0;
+    overflow: hidden;
+  }
+  /* Un rol a la vez; si no cabe, se recorre por dentro sin barra */
+  .rol {
+    display: none;
+    flex-direction: column;
+    width: 100%;
+    height: 100%;
+    padding-bottom: 0.8rem;
     overflow: hidden auto;
     overscroll-behavior-y: contain;
-    scroll-snap-type: y mandatory;
+    scrollbar-width: none;
   }
-  /* El scroll se detiene en cada rol y abajo asoma el título del siguiente */
-  .rol {
+  .rol.visible {
+    display: flex;
+  }
+  /* Si el rol cabe entero, ningún gesto mueve un scroll del navegador: todos son de la página */
+  .rol.cabe {
+    touch-action: none;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .rol.desde-abajo {
+      animation: desde-abajo 0.25s ease-out;
+    }
+    .rol.desde-arriba {
+      animation: desde-arriba 0.25s ease-out;
+    }
+  }
+  /* Tres puntos para saber en qué rol se está: a la izquierda en tu equipo, a la derecha en rivales */
+  .puntos-rol {
+    position: absolute;
+    top: 50%;
+    left: 0;
+    z-index: 4;
     display: flex;
     flex-direction: column;
-    flex-shrink: 0;
-    width: 100%;
-    min-height: calc(100% - 2.6rem);
-    padding-bottom: 0.8rem;
-    scroll-snap-align: start;
-    scroll-snap-stop: always;
+    translate: 0 -50%;
   }
-  .rol:last-child {
-    min-height: 100%;
+  [data-selector="enemigos"] .puntos-rol {
+    right: 0;
+    left: auto;
+  }
+  .puntos-rol button {
+    display: grid;
+    place-items: center;
+    width: 1.6rem;
+    height: 1.6rem;
+    padding: 0;
+    background: none;
+    border: 0;
+  }
+  .puntos-rol span {
+    width: 0.5rem;
+    height: 0.5rem;
+    background: #ffffff40;
+    border-radius: 50%;
+    transition:
+      height 0.2s,
+      background 0.2s;
+  }
+  .puntos-rol .actual span {
+    height: 1.2rem;
+    background: var(--modo);
+    border-radius: 0.25rem;
+    box-shadow: 0 0 8px var(--modo);
   }
   /* Los héroes van al centro del espacio que deja el título */
   .rol h2 + .fila {
@@ -1091,6 +1346,37 @@ footer a:hover {
   .minis .minis {
     flex-basis: 100%;
   }
+  /* "Tu equipo, uno por uno": dos líneas, con las etiquetas en una columna fija */
+  /* El bloque de las dos líneas va centrado en el espacio que deja el héroe, con el mismo
+     ancho en todas las filas para que las columnas sigan alineadas */
+  .propia .enfrentamiento {
+    gap: clamp(0.9rem, 5vw - 0.8rem, 1.2rem);
+  }
+  .propia .enfrentamiento > .minis {
+    flex: 0 1 auto;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.4rem;
+    margin-inline: auto;
+    padding-block: 0.4rem;
+  }
+  .propia .linea {
+    display: grid;
+    grid-template-columns: minmax(4.8rem, 6rem) 11rem;
+    align-items: center;
+    min-height: 3.2rem;
+    --hueco: 0.7rem;
+  }
+  .propia .linea .grupo {
+    column-gap: var(--hueco);
+  }
+  /* Celulares angostos: los retratos un poco más juntos para que tres quepan en una línea */
+  @media (max-width: 400px) {
+    .propia .linea {
+      grid-template-columns: minmax(4.8rem, 6rem) 10.3rem;
+      --hueco: 0.35rem;
+    }
+  }
   .enfrentamiento > .mini {
     flex-direction: column;
     gap: 0.15rem;
@@ -1098,10 +1384,169 @@ footer a:hover {
     font-size: 0.85rem;
   }
 }
-@media (max-width: 900px) and (prefers-reduced-motion: no-preference) {
-  #paginas {
-    scroll-behavior: smooth;
+/* Cuánto se arrastran las páginas, con el dedo o en las animaciones de pista */
+@property --arrastre {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 0px;
+}
+@media (max-width: 900px) and (prefers-reduced-motion: reduce) {
+  .pagina {
+    transition: none;
   }
+}
+/* Botones del aviso hacia las páginas de los lados */
+.ir {
+  display: flex;
+  justify-content: center;
+  gap: 1.4rem;
+  margin-top: 1.2rem;
+}
+.ir button {
+  --color: var(--enemigo);
+  position: relative;
+  isolation: isolate;
+  height: 2.6rem;
+  padding: 0 1.2rem;
+  background: none;
+  border: 0;
+  font-size: 1.1rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.ir [data-ir="equipo"] {
+  --color: var(--equipo);
+}
+.ir button::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: color-mix(in srgb, var(--color) 18%, transparent);
+  border: 2px solid var(--color);
+  border-radius: 3px;
+  box-shadow: 0 0 12px -2px var(--color);
+  transform: skewX(-14deg);
+}
+/* Las páginas se mueven un poco a cada lado y asoman el borde de las vecinas */
+@keyframes insinuar {
+  25% {
+    --arrastre: 2rem;
+  }
+  60% {
+    --arrastre: -2rem;
+  }
+  85% {
+    --arrastre: 0.4rem;
+  }
+}
+/* Equipo completo: la página se corre hacia las estadísticas */
+@keyframes asomar-derecha {
+  30% {
+    --arrastre: -2.4rem;
+  }
+  55% {
+    --arrastre: 0px;
+  }
+  78% {
+    --arrastre: -1.2rem;
+  }
+}
+@keyframes asomar-izquierda {
+  30% {
+    --arrastre: 2.4rem;
+  }
+  55% {
+    --arrastre: 0px;
+  }
+  78% {
+    --arrastre: 1.2rem;
+  }
+}
+#paginas.asomar-derecha {
+  animation: asomar-derecha 1.2s ease-in-out;
+}
+#paginas.asomar-izquierda {
+  animation: asomar-izquierda 1.2s ease-in-out;
+}
+/* ...y su borde hacia las estadísticas brilla con una flecha */
+/* Pestaña con punta, al estilo OW2, a media altura del borde que lleva a las estadísticas */
+.pagina.completa::after {
+  content: "Estadísticas";
+  position: absolute;
+  top: var(--centro-selector, 50%);
+  right: 0;
+  z-index: 4;
+  /* Texto centrado en la parte rectangular: el relleno derecho es la punta */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.8rem;
+  height: 9rem;
+  padding-right: 0.63rem;
+  color: #17060f;
+  font-size: 1rem;
+  letter-spacing: 0.08em;
+  line-height: 1;
+  text-align: center;
+  text-transform: uppercase;
+  writing-mode: vertical-rl;
+  background: linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--destacado) 70%, #fff),
+    var(--destacado)
+  );
+  /* Rectángulo pegado al borde de la pantalla y flecha hacia las estadísticas */
+  clip-path: polygon(0 0, 65% 0, 100% 50%, 65% 100%, 0 100%);
+  filter: drop-shadow(0 0 8px var(--destacado));
+  translate: 0 -50%;
+  pointer-events: none;
+  transition: opacity 0.2s;
+}
+#paginas.moviendo .pagina.completa::after {
+  opacity: 0;
+  animation: none;
+}
+/* Del lado de los rivales, la misma pestaña girada: apunta a la izquierda */
+[data-pagina="enemigos"].completa::after {
+  right: auto;
+  left: 0;
+  rotate: 180deg;
+}
+@media (prefers-reduced-motion: no-preference) {
+  /* Entra deslizándose desde el borde y después late */
+  .pagina.completa::after {
+    animation:
+      entrar-derecha 0.45s cubic-bezier(0.2, 0.9, 0.3, 1.2),
+      brillar 1.6s ease-in-out 0.45s infinite;
+  }
+  [data-pagina="enemigos"].completa::after {
+    animation-name: entrar-izquierda, brillar;
+  }
+}
+@keyframes entrar-derecha {
+  from {
+    opacity: 0;
+    translate: 100% -50%;
+  }
+}
+@keyframes entrar-izquierda {
+  from {
+    opacity: 0;
+    translate: -100% -50%;
+  }
+}
+@keyframes brillar {
+  0%,
+  100% {
+    opacity: 0.4;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+#paginas.insinuar {
+  animation: insinuar 1.4s ease-in-out;
 }
 /* Celular acostado: la barra en dos filas para dejar sitio a las páginas */
 @media (max-width: 900px) and (max-height: 500px) {
@@ -1122,4 +1567,223 @@ footer a:hover {
   .alineacion {
     height: 8.6rem;
   }
+}
+@keyframes desde-abajo {
+  from {
+    opacity: 0;
+    translate: 0 2rem;
+  }
+}
+@keyframes desde-arriba {
+  from {
+    opacity: 0;
+    translate: 0 -2rem;
+  }
+}
+
+/* Enfrentamientos: dos columnas parejas y líneas rectas entre ellas */
+.cruces {
+  display: grid;
+  /* Arriba ya está el título: así queda el mismo espacio sobre y bajo los retratos */
+  padding-block: 0 0.6rem;
+  grid-template-columns: auto minmax(4rem, 1fr) auto;
+  align-items: stretch;
+}
+.cruces .lado {
+  display: grid;
+  grid-template-rows: repeat(var(--filas), 1fr);
+  gap: 0.1rem;
+  align-items: center;
+}
+/* Retratos en hexágono, con borde del color de su equipo */
+.cruces .cuadro {
+  width: 3.1rem;
+  height: 3.5rem;
+  padding: 2px;
+  background: var(--marco);
+  border: 0;
+  border-radius: 0;
+  clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
+}
+.cruces .cuadro img,
+.cruces .cuadro .reemplazo {
+  clip-path: inherit;
+  background: #1a0e24;
+}
+.cruces .cuadro .reemplazo {
+  position: absolute;
+  inset: 2px;
+  width: calc(100% - 4px);
+  height: calc(100% - 4px);
+  padding: 22%;
+  fill: #ff7468;
+  background: #8c0f0899;
+}
+/* Escritorio: retratos más chicos para que cinco por lado no agranden la tarjeta ni
+   obliguen a achicar toda la página */
+@media (min-width: 901px) {
+  .cruces {
+    padding-block: 0.5rem 0.2rem;
+  }
+  /* Las filas se juntan al centro en vez de repartirse todo el alto */
+  .cruces .lado {
+    grid-template-rows: repeat(var(--filas), auto);
+    align-content: center;
+    gap: 1.2rem;
+  }
+  .cruces .mini {
+    gap: 0.1rem;
+    font-size: 0.75rem;
+  }
+  /* Del mismo tamaño que los héroes de las otras tarjetas */
+  .cruces .cuadro {
+    width: 2.9rem;
+    height: 3.2rem;
+  }
+}
+.cruces .aliado {
+  --marco: var(--equipo);
+}
+.cruces .rival {
+  --marco: var(--enemigo);
+}
+.trazos {
+  width: 100%;
+  height: 100%;
+  /* Mide lo que le da la tarjeta: con su viewBox crecería en alto al ser más ancha */
+  contain: size;
+  overflow: visible;
+}
+.trazos line {
+  stroke-width: 2.5;
+  stroke-linejoin: miter;
+  stroke-linecap: butt;
+}
+.trazos .gana {
+  stroke: var(--favor);
+  filter: drop-shadow(0 0 3px color-mix(in srgb, var(--favor) 60%, transparent));
+}
+.trazos .pierde {
+  stroke: var(--contra);
+  filter: drop-shadow(0 0 3px color-mix(in srgb, var(--contra) 60%, transparent));
+}
+@media (max-width: 900px) {
+  .trazos line {
+    stroke-width: 2;
+  }
+}
+/* Contra cada enemigo, igual que Tu equipo, uno por uno: el enemigo con su nombre al lado
+   (debajo en celular) y sus counters solo con el retrato */
+.caja-rivales .minis {
+  gap: 0.5rem 0.7rem;
+}
+.caja-rivales .minis .mini {
+  gap: 0;
+  min-width: 0;
+  font-size: 0;
+}
+/* Equipo recomendado y mejores picks: retratos en hexágono, con borde del color del puntaje */
+.caja.destacada .cuadro {
+  isolation: isolate;
+  height: 3.2rem;
+  background: none;
+  border: 0;
+}
+.caja.destacada .cuadro::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--marco, #cfc6da);
+}
+.caja.destacada .cuadro::before,
+.caja.destacada .cuadro img {
+  clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
+}
+.caja.destacada .cuadro img {
+  width: calc(100% - 4px);
+  height: calc(100% - 4px);
+  margin: 2px;
+  background: linear-gradient(#6b5b7c, #2a1b38);
+}
+/* Equipo recomendado: la tarjeta de los equipos, siempre encendida y sin ser un botón */
+.alineacion.recomendada {
+  --color: var(--destacado);
+  --lado: 0;
+  grid-row: auto;
+  margin: 0;
+  /* Corre el contenido bajo el título: queda el mismo espacio sobre la clase y bajo el nombre */
+  padding-top: 0.7rem;
+  cursor: default;
+}
+/* Forma de \__/ con la misma inclinación que los equipos: una mitad hacia cada lado.
+   En celular la inclinación es 0 y queda rectangular. */
+.alineacion.recomendada {
+  filter: drop-shadow(0 0 7px #ff8ae266);
+}
+.alineacion.recomendada::before,
+.alineacion.recomendada::after {
+  content: "";
+  position: absolute;
+  inset: 0 calc(50% - 1rem) 0 0;
+  z-index: -1;
+  background: color-mix(in srgb, var(--color) 10%, #110a18);
+  border: 2px solid var(--color);
+  border-right: 0;
+  border-radius: 4px 0 0 4px;
+  box-shadow: none;
+  transform: skewX(var(--inclinacion));
+}
+/* No es un botón: al pasar el mouse el fondo no cambia */
+.alineacion.recomendada:hover::before {
+  background: color-mix(in srgb, var(--color) 10%, #110a18);
+}
+.alineacion.recomendada::after {
+  inset: 0 0 0 calc(50% - 1rem);
+  border-right: 2px solid var(--color);
+  border-left: 0;
+  border-radius: 0 4px 4px 0;
+  transform: skewX(calc(var(--inclinacion) * -1));
+}
+.recomendada .hexagono {
+  background: var(--marco, #cfc6da);
+}
+.recomendada .puntos {
+  font-size: 1rem;
+}
+/* El puntaje va en la esquina del hexágono, fuera de su recorte */
+.recomendada .con-nota {
+  position: relative;
+  width: 4.6rem;
+  max-width: 95%;
+}
+.recomendada .con-nota .hexagono {
+  width: 100%;
+  max-width: none;
+}
+.recomendada .con-nota b {
+  position: absolute;
+  top: 12%;
+  right: -2px;
+  padding: 0 0.3rem;
+  font-style: normal;
+  color: #17101d;
+  background: var(--marco, #cfc6da);
+  border-radius: 2px;
+  font-size: 0.8rem;
+  line-height: 1.2;
+  transform: skewX(-14deg);
+}
+/* En los hexágonos el número se monta sobre el borde de arriba a la derecha */
+.enfrentamiento > .mini .cuadro b,
+.caja.destacada .cuadro b {
+  top: 10%;
+  right: -4px;
+}
+/* Título de Equipo recomendado en forma de \__/: más ancho arriba que abajo */
+.recomendada h2::before {
+  inset: 0 -0.35rem;
+  border-radius: 0;
+  transform: none;
+  clip-path: polygon(0 0, 100% 0, calc(100% - 0.45rem) 100%, 0.45rem 100%);
 }

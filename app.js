@@ -30,10 +30,11 @@ let miRol = "";
 
 // En celular se desliza entre tres páginas: equipo, estadísticas y enemigos
 const enCelular = matchMedia("(max-width: 900px)");
-let pagina = enCelular.matches ? "equipo" : "enemigos";
-let marcando = listas[pagina];
+// En celular se empieza en estadísticas, con tu equipo a un lado y los rivales al otro
+let pagina = enCelular.matches ? "estadisticas" : "enemigos";
+let marcando = enCelular.matches ? equipo : enemigos;
 
-const botonesHeroe = () => document.querySelectorAll(".selector button");
+const botonesHeroe = () => document.querySelectorAll(".selector .rol button");
 
 // En celular cada equipo tiene su propio selector; en escritorio hay uno para ambos
 const listaDe = (selector) =>
@@ -58,7 +59,7 @@ const icono = (rol) =>
   `<svg class="icono" viewBox="0 0 24 24" aria-hidden="true">${ICONOS[rol]}</svg>`;
 
 const retrato = (heroe) =>
-  `<img src="img/${normalizar(heroe)}.png" alt="" onerror="this.remove()">`;
+  `<img src="img/${normalizar(heroe)}.png" alt="" draggable="false" onerror="this.remove()">`;
 
 const countersDe = (heroe) => COUNTERS[heroe] || [];
 
@@ -82,10 +83,10 @@ const signo = (n) => (n > 0 ? `+${n}` : `${n}`);
 // Verde: a favor de tu equipo. Rojo: en contra.
 const tono = (n) => (n > 0 ? "favor" : n < 0 ? "contra" : "");
 
-const mini = (heroe, puntos, clase = tono(puntos)) => `
+const mini = (heroe, puntos, clase = tono(puntos), encima = "") => `
   <span class="mini ${clase}">
     <span class="cuadro">
-      ${retrato(heroe)}
+      ${retrato(heroe)}${encima}
       ${puntos === undefined ? "" : `<b>${signo(puntos)}</b>`}
     </span>
     ${heroe}
@@ -97,7 +98,16 @@ const minisConPuntaje = (heroes) =>
 const filaMinis = (inicio, contenido) =>
   `<div class="enfrentamiento">${inicio}<div class="minis">${contenido}</div></div>`;
 
-const aviso = (texto) => `<p class="aviso">${texto}</p>`;
+const aviso = (texto, botones = "") =>
+  `<div class="aviso"><p>${texto}</p>${botones}</div>`;
+
+// En celular, con los equipos sin completar, el aviso lleva a las páginas de los lados
+function botonesIr() {
+  const ir = (pagina, texto) =>
+    `<button data-ir="${pagina}">${texto}</button>`;
+  const conEquipo = !miRol && !equipo.size;
+  return `<div class="ir">${conEquipo ? ir("equipo", "‹ Mi equipo") : ""}${ir("enemigos", "Rivales ›")}</div>`;
+}
 
 const caja = (titulo, contenido, clase = "") =>
   `<div class="caja ${clase}"><h2>${titulo}</h2>${contenido}</div>`;
@@ -126,7 +136,16 @@ function pintarHeroes() {
         </div>`;
     })
     .join("");
-  selectores.forEach((selector) => (selector.innerHTML = html));
+  const puntos = Object.keys(SUBROLES)
+    .map(
+      (rol, i) =>
+        `<button data-numero="${i}" aria-label="Ver ${rol}"><span></span></button>`,
+    )
+    .join("");
+  selectores.forEach((selector) => {
+    selector.innerHTML = `${html}<div class="puntos-rol">${puntos}</div>`;
+    mostrarRol(selector, 0);
+  });
 }
 
 function mostrarVista(heroe) {
@@ -153,7 +172,7 @@ function pintarControles() {
 
   selectores.forEach((selector) => {
     const lista = listaDe(selector);
-    selector.querySelectorAll("button").forEach((boton) => {
+    selector.querySelectorAll(".rol button").forEach((boton) => {
       const activo = lista.has(boton.dataset.heroe);
       boton.classList.toggle("activo", activo);
       boton.setAttribute("aria-pressed", activo);
@@ -183,6 +202,7 @@ function puestoOcupado(heroe, grupo) {
   const { clase, puntos, detalle } = miRol
     ? { clase: "", puntos: "", detalle: "" }
     : duelos(heroe, grupo);
+  // Sin ningún duelo a favor ni en contra, un punto gris
   const reemplazar = grupo === "equipo" && convieneReemplazar(heroe);
   const consejo = reemplazar ? "Conviene reemplazarlo. " : "";
   const accion =
@@ -191,7 +211,7 @@ function puestoOcupado(heroe, grupo) {
     <button class="puesto ${clase}" data-quitar="${heroe}" title="${consejo}${detalle}${accion}">
       <span class="hexagono">${retrato(heroe)}${reemplazar ? ICONO_REEMPLAZAR : ""}</span>
       <span class="nombre">${heroe}</span>
-      <span class="puntos">${puntos}</span>
+      <span class="puntos">${puntos || '<i class="parejo"></i>'}</span>
     </button>`;
 }
 
@@ -217,6 +237,13 @@ function pintarElegidos() {
 
   pintar("Rivales", "enemigos");
   pintar("Tu equipo", "equipo");
+
+  // En celular, con los 5 héroes elegidos el borde hacia las estadísticas se ilumina
+  for (const grupo of ["equipo", "enemigos"]) {
+    paginas
+      .querySelector(`[data-pagina=${grupo}]`)
+      .classList.toggle("completa", enCelular.matches && listas[grupo].size === 5);
+  }
   paginas.querySelector("[data-pagina=equipo]").hidden = miRol !== "";
 }
 
@@ -231,7 +258,7 @@ function consejosPorEnemigo() {
       minisConPuntaje(counters) || vacio,
     );
   });
-  return caja("Contra cada enemigo", lineas.join(""));
+  return caja("Contra cada enemigo", lineas.join(""), "caja-rivales");
 }
 
 function consejosDeEquipo() {
@@ -242,16 +269,16 @@ function consejosDeEquipo() {
     const cambios = ordenar(HEROES[rolDe(propio)])
       .filter((h) => !equipo.has(h) && puntaje(h) > puntaje(propio))
       .slice(0, 3);
+    // Cada línea: etiqueta en una columna fija y, a su lado, los héroes o un texto corto
+    const linea = (etiqueta, contenido, clase = "") =>
+      `<div class="linea"><span class="etiqueta ${clase}">${etiqueta}</span><div class="grupo">${contenido}</div></div>`;
     const estado = amenazas.length
-      ? `<span class="contra">Lo counterea</span>${amenazas.map((h) => mini(h, undefined, "contra")).join("")}`
-      : `<span class="favor">Sin counters al frente.</span>`;
+      ? linea("Lo counterea", amenazas.map((h) => mini(h, undefined, "contra")).join(""), "contra")
+      : linea("Lo counterea", `<span class="texto favor">Nadie</span>`);
     const sugerencia = cambios.length
-      ? `<span>Opciones</span>${minisConPuntaje(cambios)}`
-      : "<span>Puede quedarse.</span>";
-    return filaMinis(
-      mini(propio, puntaje(propio)),
-      `<div class="minis">${estado}</div><div class="minis">${sugerencia}</div>`,
-    );
+      ? linea("Opciones", minisConPuntaje(cambios))
+      : linea("Opciones", `<span class="texto favor">Puede quedarse</span>`);
+    return filaMinis(mini(propio, puntaje(propio)), estado + sugerencia);
   });
   return caja("Tu equipo, uno por uno", lineas.join(""), "propia");
 }
@@ -265,32 +292,135 @@ function mejoresPicks() {
   );
 }
 
+// Misma tarjeta que los equipos de arriba: los 5 en una fila, la clase encima y el puntaje en la esquina
 function equipoRecomendado() {
-  const grupos = Object.entries(CUPOS).map(
-    ([rol, cupo]) =>
-      `<div class="minis" role="group" aria-label="${rol}">${icono(rol)}${minisConPuntaje(ordenar(HEROES[rol]).slice(0, cupo))}</div>`,
+  const puestos = Object.entries(CUPOS).flatMap(([rol, cupo]) =>
+    ordenar(HEROES[rol])
+      .slice(0, cupo)
+      .map((heroe) => {
+        const puntos = puntaje(heroe);
+        return `
+          <div class="puesto ${tono(puntos)}" title="${heroe}: ${signo(puntos)}">
+            <span class="con-nota"><span class="hexagono">${retrato(heroe)}</span><b>${signo(puntos)}</b></span>
+            <span class="nombre">${heroe}</span>
+            <span class="puntos">${icono(rol)}</span>
+          </div>`;
+      }),
   );
+  return `<div class="alineacion recomendada"><h2>Equipo recomendado</h2>${puestos.join("")}</div>`;
+}
+
+// Enfrentamientos: tu equipo a la izquierda y los rivales a la derecha, de Tank a Support.
+// Solo se traza una línea donde hay ventaja: verde si tu héroe le gana a ese rival,
+// roja si ese rival lo counterea.
+const ORDEN_ROLES = Object.keys(CUPOS);
+const porRol = (heroes) =>
+  [...heroes].sort((a, b) => ORDEN_ROLES.indexOf(rolDe(a)) - ORDEN_ROLES.indexOf(rolDe(b)));
+
+function cruces() {
+  if (!equipo.size || !enemigos.size) return "";
+  const filas = Math.max(equipo.size, enemigos.size);
+  const columna = (heroes, lado) =>
+    `<div class="lado ${lado}">${porRol(heroes)
+      .map((heroe) => {
+        // En hexágono, como en las alineaciones, y con el aviso si conviene reemplazarlo
+        const aviso = lado === "propio" && convieneReemplazar(heroe) ? ICONO_REEMPLAZAR : "";
+        return `<div data-cruce="${heroe}">${mini(heroe, undefined, lado === "propio" ? "aliado" : "rival", aviso)}</div>`;
+      })
+      .join("")}</div>`;
   return caja(
-    "Equipo recomendado",
-    `<div class="grupos">${grupos.join("")}</div>`,
-    "destacada",
+    "Enfrentamientos",
+    `<div class="cruces" style="--filas: ${filas}">${columna(equipo, "propio")}<svg class="trazos" aria-hidden="true"></svg>${columna(enemigos, "rival")}</div>`,
+    "caja-cruces",
   );
 }
+
+// Las líneas se trazan con las posiciones reales de los retratos, en píxeles
+function trazarCruces() {
+  for (const contenedor of document.querySelectorAll(".cruces")) {
+    const svg = contenedor.querySelector(".trazos");
+    const marco = svg.getBoundingClientRect();
+    if (!marco.width) continue;
+    const altura = (lado) =>
+      Object.fromEntries(
+        [...contenedor.querySelectorAll(`.${lado} [data-cruce]`)].map((fila) => {
+          const cuadro = fila.querySelector(".cuadro").getBoundingClientRect();
+          return [fila.dataset.cruce, cuadro.top + cuadro.height / 2 - marco.top];
+        }),
+      );
+    const izquierda = altura("propio");
+    const derecha = altura("rival");
+    // Las líneas empiezan y terminan a 10px del borde de cada retrato, igual en ambos lados
+    const borde = {};
+    for (const fila of contenedor.querySelectorAll("[data-cruce]")) {
+      const cuadro = fila.querySelector(".cuadro").getBoundingClientRect();
+      const propio = fila.closest(".propio");
+      borde[`${propio ? "p" : "r"}:${fila.dataset.cruce}`] =
+        (propio ? cuadro.right + 10 : cuadro.left - 10) - marco.left;
+    }
+    const w = marco.width;
+    const lineas = [];
+    for (const [propio, ya] of Object.entries(izquierda)) {
+      for (const [rival, yb] of Object.entries(derecha)) {
+        if (countersDe(rival).includes(propio)) lineas.push({ gana: true, propio, rival, ya, yb });
+        if (countersDe(propio).includes(rival)) lineas.push({ gana: false, propio, rival, ya, yb });
+      }
+    }
+    // Cada retrato tiene 5 puntos de salida: el centro y dos a cada lado. Sus líneas usan los
+    // del medio: una sola sale del centro, tres usan el centro y los vecinos; si son pares
+    // quedan parejas a ambos lados del centro. Se ordenan según la altura del otro extremo
+    // para que no se crucen. Así, dos héroes frente a frente se unen con una línea recta.
+    const centros = Object.values(izquierda).concat(Object.values(derecha)).sort((x, y) => x - y);
+    const fila = Math.max(...centros.slice(1).map((y, i) => y - centros[i]).filter((d) => d > 8), 40);
+    const paso = Math.min(6, Math.min(fila, marco.height) / 9);
+    const repartir = (lado, alturaPropia, alturaOtra, otro) => {
+      const grupos = {};
+      for (const l of lineas) (grupos[l[lado]] ??= []).push(l);
+      for (const suyas of Object.values(grupos)) {
+        suyas.sort((x, y) => x[alturaOtra] - y[alturaOtra] || x[otro].localeCompare(y[otro]) || x.gana - y.gana);
+        const n = suyas.length;
+        const separacion = n > 5 ? (4 * paso) / (n - 1) : paso;
+        suyas.forEach((l, i) => {
+          l[lado === "propio" ? "a" : "b"] = l[alturaPropia] + (i - (n - 1) / 2) * separacion;
+        });
+      }
+    };
+    repartir("propio", "ya", "yb", "rival");
+    repartir("rival", "yb", "ya", "propio");
+    // Líneas rectas de punto a punto: verde si tu héroe gana, roja si lo counterean
+    const trazos = lineas.map(
+      (l) =>
+        `<line class="${l.gana ? "gana" : "pierde"}" x1="${borde[`p:${l.propio}`]}" y1="${l.a}" x2="${borde[`r:${l.rival}`]}" y2="${l.b}"/>`,
+    );
+    svg.setAttribute("viewBox", `0 0 ${w} ${marco.height}`);
+    svg.innerHTML = trazos.join("");
+  }
+}
+const observarCruces = new ResizeObserver(trazarCruces);
+document.fonts?.ready.then(trazarCruces);
 
 function pintarResultado() {
   if (!enemigos.size) {
     recomendado.innerHTML = "";
-    resultado.innerHTML = aviso(
-      equipo.size
-        ? "Ahora marca al equipo enemigo."
-        : "Marca un enemigo para ver sus counters.",
-    );
+    const texto = equipo.size
+      ? "Ahora marca al equipo enemigo."
+      : enCelular.matches
+        ? "Desliza para marcar los equipos."
+        : "Marca un enemigo para ver sus counters.";
+    resultado.innerHTML = aviso(texto, enCelular.matches ? botonesIr() : "");
     return;
   }
 
   recomendado.innerHTML = miRol ? mejoresPicks() : equipoRecomendado();
   resultado.innerHTML =
-    (miRol ? "" : consejosDeEquipo()) + consejosPorEnemigo();
+    cruces() + (miRol ? "" : consejosDeEquipo()) + consejosPorEnemigo();
+  observarCruces.disconnect();
+  // Se vuelve a trazar si cambia el tamaño de la tarjeta, de las columnas o de la zona de
+  // líneas (por ejemplo cuando termina de cargar la fuente y los nombres cambian de ancho)
+  document
+    .querySelectorAll(".cruces, .cruces .lado, .cruces .trazos")
+    .forEach((elemento) => observarCruces.observe(elemento));
+  trazarCruces();
 }
 
 // El CSS ya ajusta todo a la ventana. Esto cubre combinaciones con textos muy largos.
@@ -310,15 +440,45 @@ function actualizar() {
   pintarElegidos();
   pintarResultado();
   evitarScroll();
+  guardar();
+  document.querySelectorAll(".rol.visible").forEach(ajustarRol);
+}
+
+// Los equipos y el modo de juego se guardan en el navegador: al recargar siguen ahí
+const GUARDADO = "ow-counters";
+
+function guardar() {
+  const datos = { enemigos: [...enemigos], equipo: [...equipo], miRol };
+  try {
+    localStorage.setItem(GUARDADO, JSON.stringify(datos));
+  } catch {}
+}
+
+function recuperar() {
+  let datos;
+  try {
+    datos = JSON.parse(localStorage.getItem(GUARDADO));
+  } catch {}
+  if (!datos) return;
+  for (const [grupo, lista] of Object.entries(listas)) {
+    const guardados = Array.isArray(datos[grupo]) ? datos[grupo] : [];
+    for (const heroe of guardados) {
+      const rol = rolDe(heroe);
+      const ocupados = [...lista].filter((h) => rolDe(h) === rol).length;
+      if (rol && ocupados < CUPOS[rol]) lista.add(heroe);
+    }
+  }
+  if (HEROES[datos.miRol]) {
+    miRol = datos.miRol;
+    marcando = enemigos;
+  }
 }
 
 // En celular se ve un rol a la vez: lleva cada selector al rol del primer resultado
 function mostrarPrimerResultado() {
   selectores.forEach((selector) => {
-    const rol = selector.querySelector("button:not(.apagado)")?.closest(".rol");
-    if (!rol) return;
-    selector.scrollTop +=
-      rol.getBoundingClientRect().top - selector.getBoundingClientRect().top;
+    const rol = selector.querySelector(".rol button:not(.apagado)")?.closest(".rol");
+    if (rol) mostrarRol(selector, rolesDe(selector).indexOf(rol));
   });
 }
 
@@ -338,7 +498,7 @@ botonesRol.forEach((boton) => {
     // Jugando solo desaparece la página de tu equipo
     if (miRol && pagina === "equipo") pagina = "estadisticas";
     actualizar();
-    if (enCelular.matches) irAPagina(pagina, "instant");
+    colocarPaginas();
   });
 });
 
@@ -353,29 +513,325 @@ botonesModo.forEach((boton) => {
   });
 });
 
-function irAPagina(nombre, behavior = "auto") {
-  const destino = paginas.querySelector(`[data-pagina=${nombre}]`);
-  paginas.scrollTo({ left: destino.offsetLeft - paginas.offsetLeft, behavior });
+// Celular: las páginas se pasan arrastrando de lado, sin el scroll del navegador. Así ningún
+// gesto deja una inercia que "gaste" el toque siguiente. Giran sin fin: de Rivales se sigue a
+// Mi equipo. Jugando solo hay dos páginas y no giran.
+const ORDEN = ["equipo", "estadisticas", "enemigos"];
+const paginaDe = (nombre) => paginas.querySelector(`[data-pagina=${nombre}]`);
+const paginasVisibles = () => ORDEN.filter((nombre) => !paginaDe(nombre).hidden);
+
+// Lugar de cada página respecto de la que está a la vista: -1 izquierda, 0 al medio, 1 derecha
+function lugarDe(nombre) {
+  const visibles = paginasVisibles();
+  const i = visibles.indexOf(nombre);
+  if (i < 0) return 9;
+  const distancia = i - visibles.indexOf(pagina);
+  return visibles.length === 3 ? ((distancia + 4) % 3) - 1 : distancia;
 }
 
-// La página a la vista decide a qué equipo se marcan los héroes
-function leerPagina() {
-  if (!enCelular.matches) return;
-  const visibles = paginas.querySelectorAll(".pagina:not([hidden])");
-  const actual = Math.round(paginas.scrollLeft / paginas.clientWidth);
-  const nombre = visibles[actual]?.dataset.pagina;
-  if (!nombre || nombre === pagina) return;
+const vecinaHacia = (lado) => paginasVisibles().find((n) => lugarDe(n) === lado);
+
+function colocarPaginas() {
+  for (const nombre of ORDEN) {
+    const elemento = paginaDe(nombre);
+    const lugar = lugarDe(nombre);
+    const guardado = elemento.style.getPropertyValue("--lugar");
+    // Al abrir, y la que cruza de un lado al otro, se colocan sin animación
+    const salta = !guardado || Math.abs(lugar - Number(guardado)) > 1;
+    elemento.classList.toggle("salta", salta);
+    elemento.style.setProperty("--lugar", lugar);
+  }
+}
+
+// Mientras las páginas se mueven no hay brillos ni animaciones
+let esperaQuieto;
+function moverPaginas() {
+  paginas.classList.add("moviendo");
+  paginas.classList.remove("insinuar", "asomar-derecha", "asomar-izquierda");
+  clearTimeout(esperaQuieto);
+  esperaQuieto = setTimeout(() => paginas.classList.remove("moviendo"), 350);
+}
+
+function irAPagina(nombre) {
+  if (!enCelular.matches || !paginasVisibles().includes(nombre)) return;
   pagina = nombre;
   marcando = listas[pagina] || marcando;
+  colocarPaginas();
   pintarControles();
+  moverPaginas();
 }
 
+let tocando = false;
+let arrastre = null;
+paginas.addEventListener(
+  "touchstart",
+  ({ touches: [toque] }) => {
+    tocando = true;
+    arrastre = { x: toque.clientX, y: toque.clientY, hora: Date.now(), eje: "", dx: 0 };
+  },
+  { passive: true },
+);
+paginas.addEventListener(
+  "touchmove",
+  ({ touches: [toque] }) => {
+    if (!arrastre || !toque || !enCelular.matches) return;
+    const dx = toque.clientX - arrastre.x;
+    const dy = toque.clientY - arrastre.y;
+    if (!arrastre.eje && Math.hypot(dx, dy) > 10) {
+      arrastre.eje = Math.abs(dx) > Math.abs(dy) ? "x" : "y";
+    }
+    if (arrastre.eje !== "x") return;
+    arrastre.dx = dx;
+    // Sin página hacia ese lado, cuesta arrastrar
+    const hayVecina = vecinaHacia(dx < 0 ? 1 : -1);
+    paginas.classList.add("arrastrando");
+    moverPaginas();
+    paginas.style.setProperty("--arrastre", `${hayVecina ? dx : dx / 4}px`);
+  },
+  { passive: true },
+);
+function soltarPagina() {
+  tocando = false;
+  if (arrastre?.eje === "x") {
+    const { dx } = arrastre;
+    const rapido = Math.abs(dx) > 30 && Date.now() - arrastre.hora < 300;
+    const vecina = vecinaHacia(dx < 0 ? 1 : -1);
+    paginas.classList.remove("arrastrando");
+    paginas.style.setProperty("--arrastre", "0px");
+    if (vecina && (rapido || Math.abs(dx) > paginas.clientWidth / 4)) irAPagina(vecina);
+    else moverPaginas();
+  }
+  arrastre = null;
+}
+paginas.addEventListener("touchend", soltarPagina, { passive: true });
+paginas.addEventListener("touchcancel", soltarPagina, { passive: true });
+
+// Selector en celular: un rol a la vez, sin fin (Tank, Damage, Support, Tank...).
+// Se cambia deslizando hacia arriba o abajo, con la rueda o tocando los puntos del costado.
+const rolesDe = (selector) => [...selector.querySelectorAll(".rol")];
+
+function mostrarRol(selector, numero, paso = 0) {
+  const roles = rolesDe(selector);
+  const n = (numero + roles.length) % roles.length;
+  roles.forEach((rol, i) => rol.classList.toggle("visible", i === n));
+  const rol = roles[n];
+  rol.scrollTop = 0;
+  ajustarRol(rol);
+  rol.classList.remove("desde-abajo", "desde-arriba");
+  if (paso) {
+    void rol.offsetWidth; // reinicia la animación
+    rol.classList.add(paso > 0 ? "desde-abajo" : "desde-arriba");
+  }
+  selector.querySelectorAll(".puntos-rol button").forEach((punto, i) => {
+    punto.classList.toggle("actual", i === n);
+  });
+}
+
+// Cada rol se achica hasta caber entero: sin scroll vertical, el navegador no inicia una
+// inercia que "gaste" el siguiente toque. Solo si ni así cabe (celular acostado) se recorre.
+function ajustarRol(rol) {
+  rol.style.removeProperty("--ficha");
+  if (enCelular.matches && rol.clientHeight) {
+    let ficha = parseFloat(getComputedStyle(rol).getPropertyValue("--ficha"));
+    while (rol.scrollHeight > rol.clientHeight + 1 && ficha > 34) {
+      ficha -= 2;
+      rol.style.setProperty("--ficha", `${ficha}px`);
+    }
+  }
+  rol.classList.toggle("cabe", rol.scrollHeight <= rol.clientHeight + 1);
+  centrarPestana(rol.closest(".pagina"));
+}
+
+// La pestaña de estadísticas va a la altura de los puntos: al medio del selector, bajo el equipo
+function centrarPestana(pagina) {
+  const selector = pagina?.querySelector(".selector");
+  if (!selector) return;
+  pagina.style.setProperty("--centro-selector", `${selector.offsetTop + selector.offsetHeight / 2}px`);
+}
+addEventListener("resize", () =>
+  document.querySelectorAll(".rol.visible").forEach(ajustarRol),
+);
+
+function cambiarRol(selector, paso) {
+  const actual = rolesDe(selector).findIndex((rol) =>
+    rol.classList.contains("visible"),
+  );
+  mostrarRol(selector, actual + paso, paso);
+}
+
+// Si el rol tiene más héroes que pantalla, primero se recorre y después se cambia
+function puedeCambiar(selector, paso) {
+  const rol = selector.querySelector(".rol.visible");
+  if (paso < 0) return rol.scrollTop <= 1;
+  return rol.scrollTop + rol.clientHeight >= rol.scrollHeight - 1;
+}
+
+selectores.forEach((selector) => {
+  // Se decide al soltar o si el navegador cancela el toque, con la última posición vista
+  let inicio = null;
+  let ultimo = null;
+  selector.addEventListener(
+    "touchstart",
+    ({ touches: [toque] }) => {
+      inicio = {
+        x: toque.clientX,
+        y: toque.clientY,
+        arriba: puedeCambiar(selector, -1),
+        abajo: puedeCambiar(selector, 1),
+      };
+      ultimo = inicio;
+    },
+    { passive: true },
+  );
+  // Si el rol cabe entero, el navegador no hace nada con el gesto: ni scroll, ni arrastrar
+  // la imagen, ni seleccionar. Así no queda nada en curso que se coma el toque siguiente.
+  selector.addEventListener(
+    "touchmove",
+    (evento) => {
+      const [toque] = evento.touches;
+      if (toque) ultimo = { x: toque.clientX, y: toque.clientY };
+      const cabe = selector.querySelector(".rol.visible")?.classList.contains("cabe");
+      if (enCelular.matches && cabe && evento.cancelable) evento.preventDefault();
+    },
+    { passive: false },
+  );
+  // Mantener apretado un héroe no abre el menú de la imagen
+  selector.addEventListener("contextmenu", (evento) => {
+    if (enCelular.matches) evento.preventDefault();
+  });
+  const soltar = ({ changedTouches: [toque] }) => {
+    if (!inicio || !enCelular.matches) return;
+    const fin = toque ? { x: toque.clientX, y: toque.clientY } : ultimo;
+    const dx = fin.x - inicio.x;
+    const dy = fin.y - inicio.y;
+    const vertical = Math.abs(dy) > 45 && Math.abs(dy) > Math.abs(dx) * 1.5;
+    if (vertical && dy < 0 && inicio.abajo) cambiarRol(selector, 1);
+    if (vertical && dy > 0 && inicio.arriba) cambiarRol(selector, -1);
+    inicio = null;
+  };
+  selector.addEventListener("touchend", soltar, { passive: true });
+  selector.addEventListener("touchcancel", soltar, { passive: true });
+  let ultimaRueda = 0;
+  selector.addEventListener(
+    "wheel",
+    ({ deltaY }) => {
+      if (!enCelular.matches || Math.abs(deltaY) < 10) return;
+      const paso = Math.sign(deltaY);
+      if (Date.now() - ultimaRueda < 600 || !puedeCambiar(selector, paso)) return;
+      ultimaRueda = Date.now();
+      cambiarRol(selector, paso);
+    },
+    { passive: true },
+  );
+  selector.addEventListener("click", ({ target }) => {
+    const punto = target.closest(".puntos-rol button");
+    if (punto) mostrarRol(selector, Number(punto.dataset.numero));
+  });
+});
+
+// Celular: un toque corto y sin mover el dedo hace clic al soltar, sin esperar al navegador.
+// Así no importa si tras deslizar el navegador se queda con el gesto y no manda el clic.
+// El clic propio del navegador se cancela para que no cuente dos veces.
+const TOCABLE = "button, a, [data-ir], [data-quitar], [data-alineacion]";
+let toqueCorto = null;
+document.addEventListener(
+  "touchstart",
+  ({ touches, target }) => {
+    const [toque] = touches;
+    toqueCorto =
+      touches.length === 1
+        ? { x: toque.clientX, y: toque.clientY, hora: Date.now(), target }
+        : null;
+  },
+  { capture: true, passive: true },
+);
+// Si el navegador no deja cancelar su clic (por ejemplo mientras termina un deslizamiento),
+// el clic propio se hace igual y el del navegador, si llega, se ignora.
+let clicHecho = null;
+document.addEventListener(
+  "touchend",
+  (evento) => {
+    const inicio = toqueCorto;
+    toqueCorto = null;
+    const [toque] = evento.changedTouches;
+    if (!inicio || !toque || !enCelular.matches) return;
+    const movido = Math.hypot(toque.clientX - inicio.x, toque.clientY - inicio.y);
+    if (movido > 10 || Date.now() - inicio.hora > 700) return;
+    // El clic va al botón o enlace, aunque el dedo haya caído sobre su icono
+    const elemento = inicio.target.closest?.(TOCABLE);
+    if (!elemento || inicio.target.closest("input, textarea")) return;
+    if (evento.cancelable) evento.preventDefault();
+    else clicHecho = { elemento, hasta: Date.now() + 800 };
+    elemento.click();
+  },
+  { capture: true, passive: false },
+);
+document.addEventListener(
+  "click",
+  (evento) => {
+    if (!evento.isTrusted || !clicHecho || Date.now() > clicHecho.hasta) return;
+    if (!clicHecho.elemento.contains(evento.target)) return;
+    clicHecho = null;
+    evento.preventDefault();
+    evento.stopImmediatePropagation();
+  },
+  { capture: true },
+);
+
 verEstadisticas.addEventListener("click", () => irAPagina("estadisticas"));
-paginas.addEventListener("scroll", leerPagina, { passive: true });
+paginas.addEventListener("click", ({ target }) => {
+  const destino = target.closest("[data-ir]")?.dataset.ir;
+  if (destino) irAPagina(destino);
+});
+
+// Al abrir, con los equipos vacíos, las páginas se asoman cada tanto para mostrar que se
+// puede deslizar. Apenas la persona toca, desliza o usa la rueda, no vuelve a aparecer.
+const sinAnimaciones = matchMedia("(prefers-reduced-motion: reduce)");
+let yaInteractuo = false;
+let ultimaInteraccion = 0;
+const ASOMAR = ["insinuar", "asomar-derecha", "asomar-izquierda"];
+for (const evento of ["pointerdown", "touchstart", "wheel", "keydown"]) {
+  addEventListener(
+    evento,
+    () => {
+      yaInteractuo = true;
+      ultimaInteraccion = Date.now();
+      paginas.classList.remove(...ASOMAR);
+    },
+    { capture: true, passive: true },
+  );
+}
+paginas.addEventListener("animationend", ({ target }) => {
+  if (target === paginas) paginas.classList.remove(...ASOMAR);
+});
+function asomar(clase) {
+  paginas.classList.remove(...ASOMAR);
+  void paginas.offsetWidth; // reinicia la animación
+  paginas.classList.add(clase);
+}
+
+// Con un equipo completo, la página se corre hacia las estadísticas cada tanto
+setInterval(() => {
+  if (!enCelular.matches || !listas[pagina] || listas[pagina].size < 5) return;
+  if (document.hidden || sinAnimaciones.matches) return;
+  if (Date.now() - ultimaInteraccion < 3000) return;
+  if (tocando || paginas.classList.contains("moviendo")) return;
+  asomar(pagina === "equipo" ? "asomar-derecha" : "asomar-izquierda");
+}, 4000);
+// La primera sale apenas carga la página y después se repite cada 4 segundos
+function pistaDeslizar() {
+  if (yaInteractuo) return clearInterval(repetirPista);
+  const vacios = !enemigos.size && !equipo.size;
+  if (!viendoEstadisticas() || !vacios) return;
+  if (document.hidden || sinAnimaciones.matches) return;
+  asomar("insinuar");
+}
+setTimeout(pistaDeslizar, 900);
+const repetirPista = setInterval(pistaDeslizar, 4000);
 enCelular.addEventListener("change", () => {
   pagina = enemigos === marcando ? "enemigos" : "equipo";
   actualizar();
-  if (enCelular.matches) irAPagina(pagina, "instant");
+  colocarPaginas();
 });
 
 function alternarHeroe(heroe, lista) {
@@ -484,7 +940,7 @@ buscar.addEventListener("focus", () => {
 buscar.addEventListener("input", filtrarHeroes);
 buscar.addEventListener("keydown", (evento) => {
   if (evento.key !== "Enter" || !buscar.value.trim()) return;
-  const encontrado = document.querySelector(".selector button:not(.apagado)");
+  const encontrado = document.querySelector(".selector .rol button:not(.apagado)");
   if (encontrado) alternarHeroe(encontrado.dataset.heroe, marcando);
   buscar.value = "";
   filtrarHeroes();
@@ -497,12 +953,14 @@ botonesRol.forEach((boton) => {
 addEventListener("resize", evitarScroll);
 document.fonts.ready.then(evitarScroll);
 
+recuperar();
 pintarHeroes();
 mostrarVista();
 actualizar();
+colocarPaginas();
 
 // Si el servidor tiene una versión distinta a la guardada en caché, recarga una vez.
-// Con héroes ya marcados no recarga: la versión nueva se verá la próxima vez.
+// Los equipos están guardados, así que recargar no los pierde.
 async function buscarCambios() {
   const leer = (archivo, cache) =>
     fetch(archivo, { cache }).then((respuesta) => respuesta.text());
@@ -513,6 +971,6 @@ async function buscarCambios() {
       return guardado !== (await leer(archivo, "no-cache"));
     }),
   );
-  if (cambios.includes(true) && !enemigos.size && !equipo.size) location.reload();
+  if (cambios.includes(true)) location.reload();
 }
 buscarCambios().catch(() => {});
