@@ -28,7 +28,7 @@ window.APODOS = {
     Ana: ["abuela"],
     Brigitte: ["brigida", "brigit"],
     "Jetpack Cat": ["gato", "gata"],
-    Kiriko: ["zorro"],
+    Kiriko: ["zorro", "quiriko"],
     Lúcio: ["rana"],
     Mercy: ["mersi", "angel"],
     Zenyatta: ["monje", "zen"],
