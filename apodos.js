@@ -1,4 +1,5 @@
 window.APODOS = {
+  Echo: ["eco"],
 // Tanks
     DMon: ["di mon", "dimon", "demon"],
     DVa: ["diva", "di va", "de va"],

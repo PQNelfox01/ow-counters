@@ -22,3 +22,5 @@
 @media (max-width: 900px) {
   .barra #voz, .barra #foto { order: 9; flex: 1; min-height: 2.4rem; }
 }
+#voz-aviso select, #voz-aviso button { display: inline-block; margin: 0.3rem 0.3rem 0; font: inherit; color: inherit; background: #0d0410; border: 2px solid #561f4c; border-radius: 6px; }
+#voz-aviso[hidden] { display: none; }
