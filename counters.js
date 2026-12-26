@@ -98,8 +98,8 @@ const COUNTERS = {
   // TANKS
 
   Reinhardt: ["Ramattra", "Mauga", "Orisa", 
-                "Pharah", "Symmetra", "torbjörn", 
-                "Sombra", "lucio", "wuyang"],
+                "Pharah", "Symmetra", "Torbjörn", 
+                "Sombra", "Lúcio", "Wuyang"],
 
   "Junker Queen": ["Orisa", "Zarya", 
                   "Pharah", "Echo", "Ashe", 
@@ -107,7 +107,7 @@ const COUNTERS = {
 
   Domina: ["Winston", "Ramattra", "Reinhardt",
           "Sojourn", "Symmetra", "Ashe", 
-          "Lucio"],
+          "Lúcio"],
 
   Winston: ["Roadhog", "Junker Queen", "Mauga", "Orisa", 
             "Torbjörn", "Bastion", "Reaper",
@@ -115,13 +115,13 @@ const COUNTERS = {
 
   Sigma: ["Zarya", "Winston", "DMon", 
           "Tracer", "Symmetra", "Genji", 
-          "Brigitte", "Lucio", "Moira"],
+          "Brigitte", "Lúcio", "Moira"],
 
   Doomfist: ["Orisa", "Roadhog", "Mauga", 
              "Echo", "Pharah", "Cassidy", 
              "Ana", "Brigitte", "Moira"],
 
-  DMon: ["Ramattra","Rainhardt",
+  DMon: ["Ramattra","Reinhardt",
          "Mei", "Torbjörn", "Bastion",
          "Baptiste", "Lifeweaver", "Jetpack Cat"],
 
@@ -134,7 +134,7 @@ const COUNTERS = {
             "Sombra", "Zenyatta", "Sombra"],
 
   "Wrecking Ball": ["Roadhog", "Orisa", "Mauga", 
-                    "Cassidy", "Phara", "Echo", 
+                    "Cassidy", "Pharah", "Echo", 
                     "Ana","Sombra", "Moira"],
 
   Zarya: ["Winston", "DMon", "Reinhardt", 
@@ -159,7 +159,7 @@ const COUNTERS = {
 
 // DPS
 
-  Torbjörn: ["Sigma", "Orisa", "Rammatra",
+  Torbjörn: ["Sigma", "Orisa", "Ramattra",
             "Echo", "Ashe", "Hanzo",
             "Wuyang", "Sombra"],
 
@@ -175,8 +175,7 @@ const COUNTERS = {
            "Pharah", "Cassidy", "Echo",
            "Jetpack Cat", "Mizuki"],
 
-  Venture: ["",
-          "Echo", "Pharah", "Cassidy",
+  Venture: ["Echo", "Pharah", "Cassidy",
           "Kiriko"],
 
   Junkrat: ["DVa", "Mauga", "Zarya",
@@ -187,13 +186,12 @@ const COUNTERS = {
          "Cassidy", "Widowmaker", "Soldier76",
          "Juno", "Illari", "Baptiste"],
 
-  Reaper: ["",
-         "Echo", "Pharah", "Cassidy",
+  Reaper: ["Echo", "Pharah", "Cassidy",
          "Mercy", "Illari", "Jetpack Cat"],
 
   Genji: ["Winston", "Zarya",
          "Mei", "Symmetra", "Pharah",
-         "Moira", "Brigitte", "Lucio"],
+         "Moira", "Brigitte", "Lúcio"],
 
   Anran: ["Zarya", "Orisa", "Roadhog",
          "Mei", "Pharah", "Reaper",
@@ -209,27 +207,26 @@ const COUNTERS = {
 
   Ashe: ["Winston", "DVa", "Wrecking Ball",
         "Genji", "Widowmaker", "Venture",
-        "Sombra", "Lucio", "Kiriko"],
+        "Sombra", "Lúcio", "Kiriko"],
 
   Echo: ["Ashe", "Zarya",
         "Soldier76", "Emre", "Ashe",
         "Baptiste", "Moira", "Juno"],
 
   Hanzo: ["DVa", "Winston", "Wrecking Ball",
-         "Eco", "Genji", "Vendetta",
-         "Lucio", "Juno"],
+         "Echo", "Genji", "Vendetta",
+         "Lúcio", "Juno"],
 
-  Tracer: ["",
-         "Echo", "Pharah", "Cassidy",
+  Tracer: ["Echo", "Pharah", "Cassidy",
          "Mercy", "Moira", "Brigitte"],
 
   Soldier76: ["DVa", "Sigma", "Winston",
          "Vendetta", "Genji", "Venture",
-         "Lucio"],
+         "Lúcio"],
 
   Freja: ["DVa", "Winston", "Zarya",
          "Cassidy", "Soldier76",
-         "Illari", "Lucio"],
+         "Illari", "Lúcio"],
 
   Emre: ["DVa", "Sigma", "Winston",
         "Widowmaker",
@@ -245,55 +242,49 @@ const COUNTERS = {
 
   Widowmaker: ["DVa", "Winston", "Doomfist",
               "Genji", "Tracer", "Venture",
-              "Kiriko", "Lucio"],
+              "Kiriko", "Lúcio"],
 
   Sojourn: ["DVa", "Zarya",
-         "Genji",
-         ""],
+         "Genji"],
 
 // HEALERS
          
   Zenyatta: ["DVa", "Winston", "Doomfist",
             "Tracer", "Venture", "Vendetta",
-            "Juno", "Lucio"],
+            "Juno", "Lúcio"],
 
   Brigitte: ["Ramattra", "Reinhardt", "Mauga",
             "Pharah", "Bastion", "Echo",
             "Wuyang", "Jetpack Cat"],
 
-  Mizuki: ["",
-          "Echo", "Pharah",
+  Mizuki: ["Echo", "Pharah",
           "Jetpack Cat"],
 
-  Lucio: ["Mauga",
+  Lúcio: ["Mauga",
           "Cassidy",
           "Moira"],
 
   Moira: ["Roadhog",
-          "Symmetra", "Cassidy", "Torbjörn",
-          ""],
+          "Symmetra", "Cassidy", "Torbjörn"],
 
   Juno: ["DVa", "Winston", "Mauga",
         "Ashe", "Cassidy", "Soldier76",
         "Moira"],
 
   Wuyang: ["Zarya", "Sigma",
-          "Echo",
-          ""],
+          "Echo"],
 
   Illari: ["DVa", "Winston",
-            "Hanzo", "Widowmaker", "Sojourn",
-            ""],
+            "Hanzo", "Widowmaker", "Sojourn"],
 
   Sombra: ["DVa", "Winston",
-            "Tracer", "Reaper", "Torbjörn",
-            ""],
+            "Tracer", "Reaper", "Torbjörn"],
             
   Lifeweaver: ["Mauga", "Winston",
             "Pharah", "Genji", "Vendetta",
             "Doctrine"],
             
-  "JetPack Cat": ["Mauga", "Domina", "DVa",
+  "Jetpack Cat": ["Mauga", "Domina", "DVa",
                 "Ashe", "Bastion", "Cassidy",
                 "Juno", "Doctrine", "Baptiste"],
                 
@@ -302,18 +293,18 @@ const COUNTERS = {
             "Ana", "Baptiste", "Illari"],
             
   Kiriko: ["DVa",
-          "Pharah",
-          ""],
+          "Pharah"],
           
   Doctrine: ["DVa", "Winston", "Doomfist",
             "Tracer", "Genji", "Anran",
-            "Sombra", "Lucio"],
+            "Sombra", "Lúcio"],
             
-  Baptiste: ["",
-            "Hanzo", "Widowmaker",
+  Baptiste: ["Hanzo", "Widowmaker",
             "Sombra"],
             
   Ana: ["DVa", "Winston", "Zarya",
             "Tracer", "Genji", "Freja",
-            "Sombra", "Lucio", "Kiriko"],   
+            "Sombra", "Lúcio", "Kiriko"],
+
+  Hudson: ["Mizuki", "Brigitte", "Cassidy"],
 };
