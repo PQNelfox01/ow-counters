@@ -1,0 +1,102 @@
+[
+    {
+        "id": "genji",
+        "title": "Cómo jugar contra Genji",
+        "role": "dps",
+        "image": "./img-guias/genji-imagen-guia.png",
+        "summary": "Usa beams/láser que ignoran Deflect y guarda CC para Dragonblade.", 
+        "tips": [
+            "No dispares directo durante Deflect",
+            "Trackea el cooldown de Dash (8s)",
+            "Prioriza Winston, Mei, Symmetra, Brigitte o Moira"
+        ]
+    },
+
+    {
+        "id": "rainhardt",
+        "title": "Cómo jugar contra Rein",
+        "role": "tank",
+        "image": "./img-guias/rein-guia.png",
+        "summary": "", 
+        "tips": [
+
+        ]
+    },
+
+    {
+        "id": "tracer",
+        "title": "Cómo jugar contra Tracer",
+        "role": "dps",
+        "image": "./img-guias/tracer-guia.png",
+        "summary": "", 
+        "tips": [
+
+        ]
+    },
+
+    {
+        "id": "mercy",
+        "title": "Cómo jugar contra Mercy",
+        "role": "support",
+        "image": "./img-guias/mercy-guia.png",
+        "summary": "", 
+        "tips": [
+
+        ]
+    },
+
+    {
+        "id": "dva",
+        "title": "Cómo jugar contra D.Va",
+        "role": "tank",
+        "image": "./img-guias/dva-guia.png",
+        "summary": "", 
+        "tips": [
+
+        ]
+    },
+
+    {
+        "id": "ana",
+        "title": "Cómo jugar contra Ana",
+        "role": "support",
+        "image": "./img-guias/ana-guia.png",
+        "summary": "", 
+        "tips": [
+
+        ]
+    },
+
+    {
+        "id": "kiriko",
+        "title": "Cómo jugar contra Kiriko",
+        "role": "support",
+        "image": "./img-guias/kiriko-guia.png",
+        "summary": "", 
+        "tips": [
+
+        ]
+    },
+
+    {
+        "id": "reaper",
+        "title": "Cómo jugar contra Reaper",
+        "role": "dps",
+        "image": "./img-guias/reaper-guia.png",
+        "summary": "", 
+        "tips": [
+
+        ]
+    },
+
+    {
+        "id": "winston",
+        "title": "Cómo jugar contra Winston",
+        "role": "tank",
+        "image": "./img-guias/winston-guia.png",
+        "summary": "", 
+        "tips": [
+
+        ]
+    }
+]

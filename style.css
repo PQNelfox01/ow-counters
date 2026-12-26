@@ -1787,3 +1787,39 @@ footer a:hover {
   transform: none;
   clip-path: polygon(0 0, 100% 0, calc(100% - 0.45rem) 100%, 0.45rem 100%);
 }
+
+.guias-container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 1.5rem;
+}
+
+.guias-controls {
+  display: flex;
+  gap: 0.75rem;
+  margin-bottom: 1.5rem;
+  flex-wrap: wrap;
+}
+
+.guias-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 1.25rem;
+}
+
+.guide-card {
+  background: #161b26;
+  border: 1px solid #2b3446;
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+.guide-card img {
+  width: 100%;
+  display: block;
+  object-fit: cover;
+}
+
+.guide-body {
+  padding: 1rem;
+}

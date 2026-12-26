@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OW Counters - Guias</title>
+    <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+    <header class="site-header">
+        <h1>OW Counters</h1>
+        <nav class="main-nav">
+            <a href="./index.html" class="nav-link">Counters</a>
+            <a href="./guias.html" class="nav-link active">GUIAS</a>
+        </nav>
+    </header>
+
+    <main class="guias-container">
+        <div class="guias-controls">
+            <input type="search" id="guide-search" placeholder="Buscar héroe o guía...">
+            <select id="guide-role">
+                <option value="all">Todos los roles</option>
+                <option value="tank">Tank</option>
+                <option value="dps">DPS</option>
+                <option value="support">Support</option>
+            </select>
+        </div>
+        
+        <section id="guias-grid" class="guias-grid"></section>
+    </main>
+
+    <script src="./guias.js"></script>
+</body>
+</html>
