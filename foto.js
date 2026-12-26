@@ -100,13 +100,59 @@
     dialogo.querySelectorAll("[data-grupo]").forEach((b) => b.classList.toggle("activo", b.dataset.grupo === grupo));
   }
 
+  // Carga los dos equipos de una vez; después se puede corregir cualquiera
+  const panel = document.createElement("div");
+  panel.id = "foto-panel";
+  panel.hidden = true;
+  document.body.append(panel);
+
+  function aplicar(lecturas) {
+    for (const [grupo, lista] of Object.entries(listas)) {
+      lista.clear();
+      lecturas.filter((l) => l.grupo === grupo).forEach((l) => lista.add(l.heroe));
+    }
+    actualizar();
+  }
+
+  async function automatico(imagen) {
+    panel.textContent = "Leyendo héroes…";
+    panel.hidden = false;
+    let lecturas = null;
+    try {
+      lecturas = await marcador.leer(imagen, (n) => (panel.textContent = `Leyendo héroes… ${n}/10`));
+    } catch {}
+    panel.hidden = true;
+    if (!lecturas) return false;
+
+    aplicar(lecturas);
+    if (enCelular.matches) irAPagina("estadisticas");
+    panel.innerHTML = `<span>¿Alguno está mal? Cámbialo:</span><button data-cerrar>Listo</button><div></div>`;
+    lecturas.forEach((lectura) => {
+      const fila = document.createElement("label");
+      const lista = document.createElement("select");
+      HEROES[lectura.rol].forEach((h) => lista.add(new Option(h, h, false, h === lectura.heroe)));
+      lista.addEventListener("change", () => {
+        lectura.heroe = lista.value;
+        marcador.recordar(lista.value, lectura.lienzo);
+        aplicar(lecturas);
+      });
+      fila.className = lectura.grupo;
+      fila.append(lectura.lienzo, lista);
+      panel.querySelector("div").append(fila);
+    });
+    panel.querySelector("button").addEventListener("click", () => (panel.hidden = true));
+    panel.hidden = false;
+    return true;
+  }
+
   boton.addEventListener("click", () => entrada.click());
   entrada.addEventListener("change", () => {
     const archivo = entrada.files[0];
     entrada.value = "";
     if (!archivo) return;
     const imagen = new Image();
-    imagen.onload = () => {
+    imagen.onload = async () => {
+      if (await automatico(imagen)) return;
       // Se reduce la foto para que responda rápido
       const escala = Math.min(1, 1800 / imagen.width);
       foto.width = vistaFoto.width = imagen.width * escala;
@@ -114,7 +160,7 @@
       foto.getContext("2d").drawImage(imagen, 0, 0, foto.width, foto.height);
       pintura.drawImage(foto, 0, 0);
       URL.revokeObjectURL(imagen.src);
-      mensaje.textContent = "Toca el centro de cada retrato";
+      mensaje.textContent = "No encontré el marcador. Toca el centro de cada retrato.";
       opciones.innerHTML = "";
       elegirGrupo(marcando === equipo ? "equipo" : "enemigos");
       dialogo.showModal();
