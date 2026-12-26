@@ -3,24 +3,7 @@
   const Reconocimiento = window.SpeechRecognition || window.webkitSpeechRecognition;
   if (!Reconocimiento) return;
 
-  // Cómo suelen sonar o llamarse algunos héroes en español
-  const APODOS = {
-    DVa: ["diva", "di va", "de va"],
-    DMon: ["di mon", "demon", "dimon"],
-    Soldier76: ["soldado", "soldier", "soldado 76"],
-    "Wrecking Ball": ["bola", "hamster", "ball"],
-    "Junker Queen": ["reina", "junker", "queen"],
-    "Jetpack Cat": ["gato", "gata", "jetpack"],
-    Reinhardt: ["rein", "reinhart"],
-    Torbjörn: ["torb", "torvion"],
-    Widowmaker: ["widow", "viuda"],
-    Mercy: ["mersi"],
-    Pharah: ["fara"],
-    Cassidy: ["casidy", "casidi"],
-    Brigitte: ["brigida", "brigit"],
-    Zenyatta: ["zen"],
-    Symmetra: ["simetra"],
-  };
+  const APODOS = window.APODOS || {};
 
   const limpiar = (texto) =>
     texto.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
