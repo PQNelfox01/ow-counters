@@ -1,5 +1,64 @@
 [
     {
+        "id": "dva",
+        "title": "Cómo jugar contra D.Va",
+        "role": "tank",
+        "image": "./img-guias/dva-guia.png",
+        "summary": "", 
+        "tips": [
+    
+        ]
+    },
+
+    {
+        "id": "winston",
+        "title": "Cómo jugar contra Winston",
+        "role": "tank",
+        "image": "./img-guias/winston-guia.png",
+        "summary": "", 
+        "tips": [
+
+        ]
+    },
+
+    {
+        "id": "roadhog",
+        "title": "Cómo jugar contra RoadHog",
+        "role": "tank",
+        "image": "./img-guias/chancho-guia.png",
+        "summary": "", 
+        "tips": [
+            
+        ]
+    },
+
+    {
+        "id": "zarya",
+        "title": "Cómo jugar contra Zarya",
+        "role": "tank",
+        "image": "./img-guias/zarya-guia.png",
+        "summary": "", 
+        "tips": [
+            
+        ]
+    },
+    
+    {
+        "id": "rainhardt",
+        "title": "Cómo jugar contra Rein",
+        "role": "tank",
+        "image": "./img-guias/rein-guia.png",
+        "summary": "", 
+        "tips": [
+            
+        ]
+    },
+
+
+    
+
+
+    {
         "id": "genji",
         "title": "Cómo jugar contra Genji",
         "role": "dps",
@@ -9,14 +68,25 @@
             "No dispares directo durante Deflect",
             "Trackea el cooldown de Dash (8s)",
             "Prioriza Winston, Mei, Symmetra, Brigitte o Moira"
-        ]
-    },
+        ]    
+    },    
 
     {
-        "id": "rainhardt",
-        "title": "Cómo jugar contra Rein",
-        "role": "tank",
-        "image": "./img-guias/rein-guia.png",
+        "id": "tracer",
+        "title": "Cómo jugar contra Tracer",
+        "role": "dps",
+        "image": "./img-guias/tracer-guia.png",
+        "summary": "", 
+        "tips": [
+
+        ]
+    },
+    
+    {
+        "id": "reaper",
+        "title": "Cómo jugar contra Reaper",
+        "role": "dps",
+        "image": "./img-guias/reaper-guia.png",
         "summary": "", 
         "tips": [
 
@@ -24,10 +94,54 @@
     },
 
     {
-        "id": "tracer",
-        "title": "Cómo jugar contra Tracer",
+        "id": "widow",
+        "title": "Cómo jugar contra WidowMaker",
         "role": "dps",
-        "image": "./img-guias/tracer-guia.png",
+        "image": "./img-guias/widow-guia.png",
+        "summary": "", 
+        "tips": [
+
+        ]
+    },
+
+    {
+        "id": "hanzo",
+        "title": "Cómo jugar contra Hanzo",
+        "role": "dps",
+        "image": "./img-guias/hanzo-guia.png",
+        "summary": "", 
+        "tips": [
+
+        ]
+    },
+
+    {
+        "id": "cassidy",
+        "title": "Cómo jugar contra Cassidy",
+        "role": "dps",
+        "image": "./img-guias/cassidy-guia.png",
+        "summary": "", 
+        "tips": [
+
+        ]
+    },
+
+    {
+        "id": "pharah",
+        "title": "Cómo jugar contra Pharah",
+        "role": "dps",
+        "image": "./img-guias/pharah-guia.png",
+        "summary": "", 
+        "tips": [
+
+        ]
+    },
+
+    {
+        "id": "junkrat",
+        "title": "Cómo jugar contra Junkrat",
+        "role": "dps",
+        "image": "./img-guias/loquito-guia.png",
         "summary": "", 
         "tips": [
 
@@ -41,18 +155,18 @@
         "image": "./img-guias/mercy-guia.png",
         "summary": "", 
         "tips": [
-
+            
         ]
     },
 
     {
-        "id": "dva",
-        "title": "Cómo jugar contra D.Va",
-        "role": "tank",
-        "image": "./img-guias/dva-guia.png",
+        "id": "sombra",
+        "title": "Cómo jugar contra Sombra",
+        "role": "support",
+        "image": "./img-guias/sombra-guia.png",
         "summary": "", 
         "tips": [
-
+            
         ]
     },
 
@@ -79,24 +193,14 @@
     },
 
     {
-        "id": "reaper",
-        "title": "Cómo jugar contra Reaper",
-        "role": "dps",
-        "image": "./img-guias/reaper-guia.png",
-        "summary": "", 
-        "tips": [
-
-        ]
-    },
-
-    {
-        "id": "winston",
-        "title": "Cómo jugar contra Winston",
-        "role": "tank",
-        "image": "./img-guias/winston-guia.png",
+        "id": "lucio",
+        "title": "Cómo jugar contra Lucio",
+        "role": "support",
+        "image": "./img-guias/lucio-guia.png",
         "summary": "", 
         "tips": [
 
         ]
     }
+
 ]
