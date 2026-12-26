@@ -964,7 +964,7 @@ colocarPaginas();
 async function buscarCambios() {
   const leer = (archivo, cache) =>
     fetch(archivo, { cache }).then((respuesta) => respuesta.text());
-  const archivos = [location.pathname, "style.css", "counters.js", "app.js"];
+  const archivos = [location.pathname, "style.css", "counters.js", "app.js", "voz.js", "foto.js", "extras.css"];
   const cambios = await Promise.all(
     archivos.map(async (archivo) => {
       const guardado = await leer(archivo, "force-cache");

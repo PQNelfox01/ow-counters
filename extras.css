@@ -1,0 +1,24 @@
+/* Voz y foto */
+#voz, #foto { padding: 0 0.8rem; }
+#voz-aviso {
+  position: fixed; left: 50%; bottom: 1rem; transform: translateX(-50%); z-index: 10;
+  width: max-content; max-width: 92vw; margin: 0; padding: 0.5rem 1rem;
+  color: #f2f0ff; background: #1e0a24; border: 2px solid var(--modo); border-radius: 8px;
+}
+#foto-dialogo {
+  width: min(96vw, 900px); max-height: 94vh; padding: 0.8rem;
+  color: #f2f0ff; background: #0d0410; border: 2px solid var(--modo); border-radius: 10px;
+}
+#foto-dialogo::backdrop { background: #000c; }
+#foto-dialogo canvas { display: block; width: 100%; height: auto; cursor: crosshair; }
+.foto-barra, .foto-opciones { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
+#foto-dialogo button {
+  font: inherit; padding: 0.3rem 0.7rem; color: inherit; background: #1e0a24;
+  border: 2px solid #561f4c; border-radius: 6px; cursor: pointer;
+}
+#foto-dialogo button.activo { border-color: var(--modo); box-shadow: 0 0 8px var(--modo); }
+.foto-opciones img { width: 2.4rem; height: 2.4rem; vertical-align: middle; }
+/* En celular van juntos en su propia fila, a la mano incluso con la barra contraída */
+@media (max-width: 900px) {
+  .barra #voz, .barra #foto { order: 9; flex: 1; min-height: 2.4rem; }
+}
